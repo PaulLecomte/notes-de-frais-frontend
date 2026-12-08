@@ -3,3 +3,9 @@ services:
     build: .
     ports:
       - '5115:80'
+    environment:
+      # Le backend (pile backend/) publie le port 8080 sur la machine hôte
+      API_UPSTREAM: http://host.docker.internal:8080
+    extra_hosts:
+      # host.docker.internal existe d'office sous Docker Desktop ; cette ligne l'ajoute sous Linux
+      - 'host.docker.internal:host-gateway'

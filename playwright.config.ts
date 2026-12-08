@@ -23,7 +23,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' },
+    // VISUAL_STRICT=1 : aucun pixel de différence toléré. À utiliser pendant un refactoring
+    // censé ne rien changer à l'écran ; la tolérance par défaut absorbe le bruit de rendu.
+    toHaveScreenshot: { maxDiffPixelRatio: process.env.VISUAL_STRICT ? 0 : 0.01, animations: 'disabled' },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

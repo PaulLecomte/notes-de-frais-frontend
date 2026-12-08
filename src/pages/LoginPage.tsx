@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { useAuth } from '@/features/auth'
-import { mockApi, type ApiError } from '../mocks/api'
+import { DemoAccounts, useAuth } from '@/features/auth'
+import { mockApi, type ApiError } from '@/mocks/api'
+import { Alert, AuthLayout, Button, Stack, TextField } from '@/ui'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -28,71 +29,39 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <div className="login__card card">
-        <h1 className="login__title">Notes de frais</h1>
-        <p className="muted">Déclaration, validation et remboursement des frais professionnels</p>
+    <AuthLayout title="Notes de frais" subtitle="Déclaration, validation et remboursement des frais professionnels">
+      {error && <Alert tone="error">{error}</Alert>}
 
-        {error && <div className="alert alert--error">{error}</div>}
+      <Stack as="form" onSubmit={onSubmit}>
+        <TextField
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          // La connexion est l'unique tâche de la page : le focus va directement au premier champ.
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+        />
+        <TextField
+          label="Mot de passe"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <Button variant="primary" type="submit" loading={loading}>
+          {loading ? 'Connexion…' : 'Se connecter'}
+        </Button>
+      </Stack>
 
-        <form className="stack" onSubmit={onSubmit}>
-          <label className="field">
-            <span>Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-          </label>
-          <label className="field">
-            <span>Mot de passe</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </label>
-          <button className="btn btn--primary" type="submit" disabled={loading}>
-            {loading ? 'Connexion…' : 'Se connecter'}
-          </button>
-        </form>
-
-        <div className="login__demo">
-          <h2>Comptes de démonstration</h2>
-          <table className="table table--compact">
-            <thead>
-              <tr>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Mot de passe</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {accounts.map((a) => (
-                <tr key={a.email}>
-                  <td>
-                    {a.displayName}
-                    {a.role === 'ADMIN' && <span className="badge badge--accent">admin</span>}
-                    {a.note && <div className="muted small">{a.note}</div>}
-                  </td>
-                  <td>{a.email}</td>
-                  <td>
-                    <code>{a.password}</code>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--small"
-                      onClick={() => {
-                        setEmail(a.email)
-                        setPassword(a.password)
-                      }}
-                    >
-                      Utiliser
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="muted small">
-            Données en mémoire : elles sont réinitialisées à chaque rechargement de la page.
-          </p>
-        </div>
-      </div>
-    </div>
+      <DemoAccounts
+        accounts={accounts}
+        onSelect={(account) => {
+          setEmail(account.email)
+          setPassword(account.password)
+        }}
+      />
+    </AuthLayout>
   )
 }

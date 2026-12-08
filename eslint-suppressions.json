@@ -13,11 +13,6 @@
       "count": 1
     }
   },
-  "src/pages/LoginPage.tsx": {
-    "jsx-a11y/no-autofocus": {
-      "count": 1
-    }
-  },
   "src/pages/MyClaimsPage.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

@@ -18,7 +18,7 @@ const preview: Preview = {
     // Toute violation d'accessibilité fait échouer la story lors des tests
     a11y: { test: 'error' },
     options: {
-      storySort: { order: ['Introduction', 'Fondations', 'Composants'] },
+      storySort: { order: ['Introduction', 'Fondations', 'Composants', 'Métier'] },
     },
   },
   tags: ['autodocs'],

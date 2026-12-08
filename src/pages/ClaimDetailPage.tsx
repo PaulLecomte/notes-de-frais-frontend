@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useUser } from '../App'
+import { useUser } from '@/features/auth'
 import {
   CAPS,
   mockApi,

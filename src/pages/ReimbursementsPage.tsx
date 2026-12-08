@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { mockApi, type ApiError, type ClaimSummaryDto } from '@/mocks/api'
+import { api, toApiError, type ClaimSummaryDto } from '@/api'
 import {
   Alert,
   Button,
@@ -25,18 +25,18 @@ export default function ReimbursementsPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi
+    api.expenses
       .toReimburse()
       .then(setClaims)
-      .catch((e: ApiError) => setError(e.message))
+      .catch((e: unknown) => setError(toApiError(e).message))
   }, [reload])
 
   async function reimburse(claim: ClaimSummaryDto) {
     try {
-      await mockApi.reimburse(claim.id)
+      await api.expenses.reimburse(claim.id)
       setReload((n) => n + 1)
     } catch (e) {
-      setError((e as ApiError).message)
+      setError(toApiError(e).message)
     }
   }
 

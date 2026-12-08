@@ -1,4 +1,4 @@
-import type { ItemDto } from '@/mocks/api'
+import type { ItemDto } from '@/api'
 import { ButtonLink, Modal } from '@/ui'
 import styles from './ReceiptViewer.module.scss'
 

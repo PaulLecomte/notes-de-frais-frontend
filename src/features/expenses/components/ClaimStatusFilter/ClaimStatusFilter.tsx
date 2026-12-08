@@ -1,4 +1,4 @@
-import type { ClaimStatus } from '@/mocks/api'
+import type { ClaimStatus } from '@/api'
 
 /** Statut filtré ; chaîne vide : toutes les notes. */
 export type ClaimStatusFilterValue = ClaimStatus | ''

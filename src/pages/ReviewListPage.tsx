@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ClaimStatusFilter, TEAM_CLAIM_STATUS_LABELS, type ClaimStatusFilterValue } from '@/features/expenses'
-import { mockApi, type ApiError, type ClaimSummaryDto } from '@/mocks/api'
+import { api, toApiError, type ClaimSummaryDto } from '@/api'
 import { Alert, DataTable, EmptyState, formatAmount, Loader, PageHeader, type DataTableColumn } from '@/ui'
 
 const COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
@@ -19,10 +19,10 @@ export default function ReviewListPage() {
 
   useEffect(() => {
     setClaims(null)
-    mockApi
+    api.expenses
       .teamClaims(status || undefined)
       .then(setClaims)
-      .catch((e: ApiError) => setError(e.message))
+      .catch((e: unknown) => setError(toApiError(e).message))
   }, [status])
 
   return (

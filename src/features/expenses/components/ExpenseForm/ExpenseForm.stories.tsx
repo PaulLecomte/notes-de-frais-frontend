@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test'
-import type { ApiError } from '@/mocks/api'
+import type { ApiError } from '@/api'
 import { ExpenseForm } from './ExpenseForm'
 
 const meta = {

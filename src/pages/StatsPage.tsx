@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_LABELS, formatMonthName } from '@/features/expenses'
-import { mockApi, type ApiError, type StatsDto } from '@/mocks/api'
+import { api, toApiError, type StatsDto } from '@/api'
 import {
   Alert,
   Button,
@@ -24,10 +24,10 @@ export default function StatsPage() {
 
   useEffect(() => {
     setStats(null)
-    mockApi
+    api.expenses
       .stats(year)
       .then(setStats)
-      .catch((e: ApiError) => setError(e.message))
+      .catch((e: unknown) => setError(toApiError(e).message))
   }, [year])
 
   // Une seule échelle pour les deux graphiques : les barres restent comparables entre elles

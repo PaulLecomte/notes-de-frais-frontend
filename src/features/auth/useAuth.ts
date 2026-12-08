@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import type { UserDto } from '@/mocks/api'
+import type { UserDto } from '@/api'
 import { AuthContext, type AuthContextValue } from './AuthContext'
 
 export function useAuth(): AuthContextValue {

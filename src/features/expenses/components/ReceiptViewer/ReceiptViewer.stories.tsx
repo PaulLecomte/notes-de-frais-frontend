@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
-import type { ItemDto } from '@/mocks/api'
+import type { ItemDto } from '@/api'
 import { Thumbnail } from '@/ui'
 import { sampleItem, samplePdfItem } from '../../storyData'
 import { ReceiptViewer } from './ReceiptViewer'

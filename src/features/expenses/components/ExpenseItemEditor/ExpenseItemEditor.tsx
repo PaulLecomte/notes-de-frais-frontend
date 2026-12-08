@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Category, ItemDto, ItemRequest } from '@/mocks/api'
+import type { Category, ItemDto, ItemRequest } from '@/api'
 import { Button, FileField, Inline, Stack } from '@/ui'
 import { CATEGORIES, CATEGORY_LABELS } from '../../labels'
 import { isOverCap } from '../../rules'

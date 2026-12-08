@@ -1,4 +1,4 @@
-import type { ClaimStatus } from '@/mocks/api'
+import type { ClaimStatus } from '@/api'
 import { Badge } from '@/ui'
 import { CLAIM_STATUS_LABELS, CLAIM_STATUS_TONES } from '../../labels'
 

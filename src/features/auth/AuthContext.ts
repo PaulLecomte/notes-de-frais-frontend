@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { UserDto } from '@/mocks/api'
+import type { UserDto } from '@/api'
 
 export interface AuthContextValue {
   /** Utilisateur connecté, ou null. */

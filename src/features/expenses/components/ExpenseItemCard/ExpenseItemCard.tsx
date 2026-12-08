@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
-import type { ItemDto } from '@/mocks/api'
+import type { ItemDto } from '@/api'
 import { Amount, Badge, Card, CardMeta, CardTitle, Inline, Text, Thumbnail } from '@/ui'
 import { formatDate } from '../../format'
 import { CATEGORY_LABELS } from '../../labels'

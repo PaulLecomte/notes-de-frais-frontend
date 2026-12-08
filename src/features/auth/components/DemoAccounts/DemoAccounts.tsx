@@ -1,4 +1,4 @@
-import type { DemoAccount } from '@/mocks/api'
+import type { DemoAccount } from '@/api'
 import { Badge, Button, DataTable, Text, VisuallyHidden, type DataTableColumn } from '@/ui'
 import styles from './DemoAccounts.module.scss'
 

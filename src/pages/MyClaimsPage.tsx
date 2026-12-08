@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ClaimSummaryList, ExpenseForm } from '@/features/expenses'
-import { mockApi, type ApiError, type ClaimSummaryDto } from '@/mocks/api'
+import { api, toApiError, type ClaimSummaryDto } from '@/api'
 import { Alert, Card, EmptyState, Grid, Loader, PageHeader, Section } from '@/ui'
 
 export default function MyClaimsPage() {
@@ -10,10 +10,10 @@ export default function MyClaimsPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    mockApi
+    api.expenses
       .myClaims()
       .then(setClaims)
-      .catch((e: ApiError) => setError(e.message))
+      .catch((e: unknown) => setError(toApiError(e).message))
   }, [])
 
   return (
@@ -26,7 +26,7 @@ export default function MyClaimsPage() {
       <Grid columns={2}>
         <ExpenseForm
           onSubmit={async (item, receipt) => {
-            const claim = await mockApi.addItem(item, receipt)
+            const claim = await api.expenses.addItem(item, receipt)
             navigate(`/claims/${claim.id}`)
           }}
         />

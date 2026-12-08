@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { mockApi, type UserDto } from '@/mocks/api'
+import { api, type UserDto } from '@/api'
 import { AuthContext, type AuthContextValue } from './AuthContext'
 
 /**
@@ -14,7 +14,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       login: setUser,
       logout: () => {
-        mockApi.logout()
+        api.auth.logout()
         setUser(null)
       },
     }),

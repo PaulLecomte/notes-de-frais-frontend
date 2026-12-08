@@ -2,55 +2,23 @@
 // mêmes règles métier, même format d'erreur). Aucun appel réseau : tout est en mémoire.
 import { users, type MockUser } from './data'
 
-// ---------- types communs ----------
-
-export type Role = 'ADMIN' | 'USER'
-
-export interface UserDto {
-  id: string
-  email: string
-  displayName: string
-  role: Role
-  enabled: boolean
-}
-
-export interface UserSummary {
-  id: string
-  displayName: string
-}
-
-export interface TokenResponse {
-  accessToken: string
-  refreshToken: string
-  expiresIn: number
-  user: UserDto
-}
-
-/** Format d'erreur unique de l'API (§4.5). */
-export interface ApiError {
-  timestamp: string
-  status: number
-  code: string
-  message: string
-  path: string
-  fields?: Record<string, string>
-}
-
-export interface Page<T> {
-  content: T[]
-  page: number
-  size: number
-  totalElements: number
-  totalPages: number
-}
-
-export interface DemoAccount {
-  email: string
-  password: string
-  displayName: string
-  role: Role
-  note?: string
-}
+import type { Api } from '@/api/contract'
+import type {
+  ApiError,
+  Category,
+  ClaimDto,
+  ClaimStatus,
+  ClaimSummaryDto,
+  DemoAccount,
+  ItemDecision,
+  ItemRequest,
+  Page,
+  StatsDto,
+  TokenResponse,
+  UserDto,
+  UserSummary,
+} from '@/api/types'
+import { CAPS } from '@/api/types'
 
 // ---------- outillage du bouchon ----------
 
@@ -211,65 +179,8 @@ void uuid
 // ======================================================================
 // API de l'application
 // ======================================================================
-import { claims, reports, type Category, type ClaimRecord, type ClaimStatus, type ItemRecord } from './data'
+import { claims, reports, type ClaimRecord, type ItemRecord } from './data'
 
-export type { Category, ClaimStatus } from './data'
-
-export interface ItemRequest {
-  date: string
-  category: Category
-  amount: number
-  description: string
-  justification?: string
-}
-
-export interface ItemDto extends Omit<ItemRecord, 'receiptUrl'> {
-  overCap: boolean
-  /** Dans l'API réelle : GET /api/expenses/items/{id}/receipt ; ici, l'URL locale du fichier. */
-  receiptUrl: string
-}
-
-export interface ClaimDto {
-  id: string
-  userId: string
-  userName: string
-  month: string
-  status: ClaimStatus
-  items: ItemDto[]
-  total: number
-  reimbursable: number
-  submittedAt: string | null
-  reviewedByName: string | null
-  reviewedAt: string | null
-  reimbursedAt: string | null
-  editable: boolean
-}
-
-export interface ClaimSummaryDto {
-  id: string
-  userId: string
-  userName: string
-  month: string
-  status: ClaimStatus
-  itemCount: number
-  total: number
-  reimbursable: number
-}
-
-export interface ItemDecision {
-  itemId: string
-  accepted: boolean
-  reason?: string
-}
-
-export interface StatsDto {
-  year: number
-  byCategory: Record<Category, number>
-  byMonth: Record<string, number>
-  total: number
-}
-
-export const CAPS: Record<Category, number | null> = { MEAL: 25, HOTEL: 120, TRANSPORT: null, OTHER: null }
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
 const MAX_SIZE = 5 * 1024 * 1024
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -553,17 +464,20 @@ function stats(year: number): Promise<StatsDto> {
   })
 }
 
+/** API bouchonnée : même contrat que le client HTTP du vrai backend. */
 export const mockApi = {
-  ...authApi,
-  addItem,
-  updateItem,
-  deleteItem,
-  myClaims,
-  getClaim,
-  submit,
-  teamClaims,
-  review,
-  toReimburse,
-  reimburse,
-  stats,
-}
+  auth: authApi,
+  expenses: {
+    addItem,
+    updateItem,
+    deleteItem,
+    myClaims,
+    getClaim,
+    submit,
+    teamClaims,
+    review,
+    toReimburse,
+    reimburse,
+    stats,
+  },
+} satisfies Api

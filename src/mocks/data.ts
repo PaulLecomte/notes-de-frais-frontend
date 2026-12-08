@@ -1,5 +1,5 @@
 // Données de démonstration, chargées en mémoire au démarrage de l'application.
-import type { Role } from './api'
+import type { Category, ClaimStatus, Role } from '@/api/types'
 
 export interface MockUser {
   id: string
@@ -51,9 +51,6 @@ export const users: MockUser[] = [
 ]
 
 // ---------- Notes de frais ----------
-
-export type Category = 'MEAL' | 'HOTEL' | 'TRANSPORT' | 'OTHER'
-export type ClaimStatus = 'DRAFT' | 'SUBMITTED' | 'VALIDATED' | 'REJECTED' | 'REIMBURSED'
 
 export interface ItemRecord {
   id: string

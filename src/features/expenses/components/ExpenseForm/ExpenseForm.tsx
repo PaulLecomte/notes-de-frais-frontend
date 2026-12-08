@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { ApiError, Category, ItemRequest } from '@/mocks/api'
+import { toApiError, type Category, type ItemRequest } from '@/api'
 import { Alert, Button, Card, FileField, FormGrid, SelectField, Stack, TextareaField, TextField } from '@/ui'
 import { describeApiError } from '../../errors'
 import { todayIso } from '../../format'
@@ -64,7 +64,7 @@ export function ExpenseForm({ onSubmit }: ExpenseFormProps) {
     try {
       await onSubmit(item, receipt?.file ?? null)
     } catch (e) {
-      setError(describeApiError(e as ApiError))
+      setError(describeApiError(toApiError(e)))
     } finally {
       setSaving(false)
     }

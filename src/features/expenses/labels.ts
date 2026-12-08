@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/ui'
-import type { Category, ClaimStatus } from '@/mocks/api'
+import type { Category, ClaimStatus } from '@/api'
 
 /** Catégories dans l'ordre d'affichage (listes déroulantes, statistiques). */
 export const CATEGORIES: ReadonlyArray<Category> = ['MEAL', 'HOTEL', 'TRANSPORT', 'OTHER']

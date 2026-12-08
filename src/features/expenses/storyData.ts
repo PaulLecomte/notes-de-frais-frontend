@@ -1,5 +1,5 @@
 // Données d'exemple des stories des composants métier (jamais importées par l'application).
-import type { ClaimSummaryDto, ItemDto } from '@/mocks/api'
+import type { ClaimSummaryDto, ItemDto } from '@/api'
 
 /** Ticket de caisse factice (SVG) en data URI : aucune requête réseau dans les stories. */
 export const sampleReceiptUrl =

@@ -1,4 +1,4 @@
-import type { ClaimSummaryDto } from '@/mocks/api'
+import type { ClaimSummaryDto } from '@/api'
 import { CardLink, CardMeta, CardTitle, formatAmount, Stack } from '@/ui'
 import { formatMonth } from '../../format'
 import { ClaimStatusBadge } from '../ClaimStatusBadge'

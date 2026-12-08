@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { DemoAccounts, useAuth } from '@/features/auth'
-import { mockApi, type ApiError } from '@/mocks/api'
+import { api, toApiError } from '@/api'
 import { Alert, AuthLayout, Button, Stack, TextField } from '@/ui'
 
 export default function LoginPage() {
@@ -11,18 +11,19 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const accounts = mockApi.demoAccounts()
+  // Comptes de démonstration : fournis seulement par l'API bouchonnée
+  const demoAccounts = api.auth.demoAccounts?.()
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setLoading(true)
     setError(null)
     try {
-      const res = await mockApi.login(email, password)
+      const res = await api.auth.login(email, password)
       login(res.user)
       navigate('/', { replace: true })
     } catch (e) {
-      setError((e as ApiError).message)
+      setError(toApiError(e).message)
     } finally {
       setLoading(false)
     }
@@ -55,13 +56,15 @@ export default function LoginPage() {
         </Button>
       </Stack>
 
-      <DemoAccounts
-        accounts={accounts}
-        onSelect={(account) => {
-          setEmail(account.email)
-          setPassword(account.password)
-        }}
-      />
+      {demoAccounts && (
+        <DemoAccounts
+          accounts={demoAccounts}
+          onSelect={(account) => {
+            setEmail(account.email)
+            setPassword(account.password)
+          }}
+        />
+      )}
     </AuthLayout>
   )
 }

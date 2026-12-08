@@ -1,4 +1,4 @@
-import { CAPS, type Category } from '@/mocks/api'
+import { CAPS, type Category } from '@/api'
 
 /** Plafond d'une catégorie en euros, ou null si la catégorie n'est pas plafonnée. */
 export function capOf(category: Category): number | null {

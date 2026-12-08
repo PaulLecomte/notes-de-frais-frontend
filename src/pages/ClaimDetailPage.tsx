@@ -13,7 +13,7 @@ import {
   ReceiptViewer,
   type ExpenseDecision,
 } from '@/features/expenses'
-import { mockApi, type ApiError, type ClaimDto, type ItemDto } from '@/mocks/api'
+import { api, toApiError, type ClaimDto, type ItemDto } from '@/api'
 import { Alert, BackLink, Button, EmptyState, Loader, PageHeader, Stack } from '@/ui'
 
 export default function ClaimDetailPage() {
@@ -26,10 +26,10 @@ export default function ClaimDetailPage() {
   const [zoom, setZoom] = useState<ItemDto | null>(null)
 
   useEffect(() => {
-    mockApi
+    api.expenses
       .getClaim(id)
       .then(setClaim)
-      .catch((e: ApiError) => setError(e.message))
+      .catch((e: unknown) => setError(toApiError(e).message))
   }, [id])
 
   async function run(action: () => Promise<ClaimDto>) {
@@ -38,7 +38,7 @@ export default function ClaimDetailPage() {
       setClaim(await action())
       setEditing(null)
     } catch (e) {
-      setError(describeApiError(e as ApiError))
+      setError(describeApiError(toApiError(e)))
     }
   }
 
@@ -49,7 +49,7 @@ export default function ClaimDetailPage() {
   const allDecided = claim.items.every((item) => decisions[item.id] !== undefined)
 
   function saveReview(claim: ClaimDto) {
-    return mockApi.review(
+    return api.expenses.review(
       claim.id,
       claim.items.map((item) => ({
         itemId: item.id,
@@ -75,7 +75,7 @@ export default function ClaimDetailPage() {
             <Button
               variant="primary"
               disabled={claim.items.length === 0}
-              onClick={() => run(() => mockApi.submit(claim.id))}
+              onClick={() => run(() => api.expenses.submit(claim.id))}
             >
               Soumettre au manager
             </Button>
@@ -101,7 +101,7 @@ export default function ClaimDetailPage() {
                     <Button size="sm" onClick={() => setEditing(item.id)}>
                       Modifier
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => run(() => mockApi.deleteItem(item.id))}>
+                    <Button variant="ghost" size="sm" onClick={() => run(() => api.expenses.deleteItem(item.id))}>
                       Supprimer
                     </Button>
                   </>
@@ -117,7 +117,7 @@ export default function ClaimDetailPage() {
               {editing === item.id ? (
                 <ExpenseItemEditor
                   item={item}
-                  onSave={(draft, receipt) => run(() => mockApi.updateItem(item.id, draft, receipt))}
+                  onSave={(draft, receipt) => run(() => api.expenses.updateItem(item.id, draft, receipt))}
                   onCancel={() => setEditing(null)}
                 />
               ) : (

@@ -1,4 +1,4 @@
-import type { ApiError } from '@/mocks/api'
+import type { ApiError } from '@/api'
 
 /** Message à afficher pour une erreur de l'API : le détail par champ s'il existe, sinon le message global. */
 export function describeApiError(error: ApiError): string {

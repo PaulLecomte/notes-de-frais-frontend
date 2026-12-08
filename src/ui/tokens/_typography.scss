@@ -1,0 +1,32 @@
+// Typographie.
+// L'échelle conserve les tailles proches du code d'origine (0,8 / 0,85 / 0,875 / 0,9 rem) :
+// les fusionner changerait le rendu, ce que la consigne interdit.
+
+$font:
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  Roboto,
+  'Helvetica Neue',
+  Arial,
+  sans-serif;
+$mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+$font-size-base: 15px;
+$font-size-100: 0.75rem; // badge
+$font-size-200: 0.8rem; // aide et erreur de champ, en-tête de tableau
+$font-size-300: 0.85rem; // libellé, petit bouton, petit texte
+$font-size-350: 0.875rem; // méta-données de carte
+$font-size-400: 0.9rem; // en-tête utilisateur, code
+$font-size-450: 0.95rem; // petit intertitre
+$font-size-600: 1.05rem; // h3
+$font-size-700: 1.1rem; // nom de l'application
+$font-size-800: 1.2rem; // h2
+$font-size-900: 1.6rem; // h1, chiffre clé
+
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+$line-height-base: 1.5;
+$line-height-heading: 1.25;

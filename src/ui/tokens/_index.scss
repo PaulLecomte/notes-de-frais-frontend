@@ -1,0 +1,8 @@
+// Point d'entrée des design tokens : @use '<chemin>/ui/tokens' as *;
+// Ne contient que des variables et des mixins : l'importer n'émet aucun CSS.
+@forward 'colors';
+@forward 'spacing';
+@forward 'typography';
+@forward 'shape';
+@forward 'layout';
+@forward 'mixins';

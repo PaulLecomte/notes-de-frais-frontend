@@ -1,0 +1,31 @@
+// Mixins partagés par les composants. Ils n'émettent du CSS que là où ils sont inclus.
+@use 'colors' as *;
+@use 'shape' as *;
+
+/// Surface « carte » : fond, bordure, arrondi et ombre.
+@mixin surface {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+}
+
+/// Masque visuellement un élément tout en le laissant aux lecteurs d'écran.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// Chiffres alignés (montants, quantités).
+@mixin numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

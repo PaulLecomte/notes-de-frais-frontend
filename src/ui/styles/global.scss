@@ -1,0 +1,71 @@
+// Styles globaux du design system : reset et éléments HTML de base.
+// Importé une seule fois, par l'application (main.tsx) et par Storybook (.storybook/preview.tsx).
+// Aucune classe ici : tout le reste vit dans les modules CSS des composants.
+@use '../tokens' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: $font;
+  font-size: $font-size-base;
+  line-height: $line-height-base;
+  color: $text;
+  background: $bg;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: $font-size-900;
+  line-height: $line-height-heading;
+}
+
+h2 {
+  font-size: $font-size-800;
+}
+
+h3 {
+  font-size: $font-size-600;
+}
+
+a {
+  color: $accent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code {
+  font-family: $mono;
+  font-size: 0.9em;
+  background: $bg;
+  padding: 0 $space-1;
+  border-radius: $radius-xs;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}

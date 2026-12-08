@@ -1,0 +1,29 @@
+// Couleurs. Valeurs reprises à l'identique de la feuille de style d'origine.
+@use 'sass:color';
+
+// Marque
+$accent: #b45309;
+$accent-dark: color.adjust($accent, $lightness: -8%);
+$accent-soft: color.mix($accent, #ffffff, 12%);
+
+// Texte et surfaces
+$text: #172033;
+$text-muted: #5d667a;
+$bg: #f6f7fb;
+$surface: #ffffff;
+$border: #e3e6ee;
+$on-accent: #ffffff;
+$overlay: rgba(15, 23, 42, 0.6);
+
+// États
+$success: #15803d;
+$success-soft: #e7f6ec;
+$warning: #a16207;
+$warning-soft: #fdf6e3;
+$danger: #b91c1c;
+$danger-soft: #fdecec;
+$info: #1d4ed8;
+$info-soft: #e8efff;
+
+// Anneau de focus des champs
+$focus-ring: $accent-soft;

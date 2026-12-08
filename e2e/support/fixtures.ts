@@ -69,8 +69,25 @@ export async function navigateTo(
   page: Page,
   link: 'Mes notes' | 'Validation' | 'Statistiques' | 'Remboursements',
 ): Promise<void> {
-  await page.getByRole('navigation').getByRole('link', { name: link, exact: true }).click()
+  const navLink = page.getByRole('navigation').getByRole('link', { name: link, exact: true })
+  await navLink.click()
+  // D'abord la nouvelle page (lien actif), ensuite la fin de son chargement : sinon waitForData
+  // pourrait conclure trop tôt, sur l'ancienne page qui n'affichait pas de chargement.
+  await expect(navLink).toHaveAttribute('aria-current', 'page')
   await waitForData(page)
+}
+
+/** Attend l'affichage complet du détail d'une note, après un clic qui l'ouvre. */
+export async function waitForClaimPage(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: /^Note de / })).toBeVisible()
+  await waitForData(page)
+}
+
+/** Ouvre une de mes notes depuis la page Mes notes, par son mois (« décembre 2026 »). */
+export async function openMyClaim(page: Page, monthLabel: string): Promise<void> {
+  await waitForData(page)
+  await page.getByRole('link', { name: new RegExp(monthLabel) }).click()
+  await waitForClaimPage(page)
 }
 
 /** Attend la fin des chargements (le bouchon simule 200 à 500 ms de latence). */
@@ -117,7 +134,7 @@ export async function openClaimOf(page: Page, employeeName: string, month?: stri
   const rows = page.getByRole('row').filter({ hasText: employeeName })
   const row = month ? rows.filter({ hasText: month }) : rows
   await row.getByRole('link', { name: employeeName }).click()
-  await waitForData(page)
+  await waitForClaimPage(page)
 }
 
 /** Décision du manager sur une ligne ; un refus exige un motif. */

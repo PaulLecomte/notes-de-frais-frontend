@@ -6,6 +6,7 @@ import {
   loginAs,
   navigateTo,
   openClaimOf,
+  openMyClaim,
   test,
   waitForData,
 } from './support/fixtures'
@@ -21,11 +22,16 @@ import {
 
 async function expectScreen(page: Page, name: string) {
   await waitForData(page)
+  // Les justificatifs arrivent après les données (téléchargement authentifié, puis URL blob:) :
+  // on attend que chaque image soit chargée et décodée, sinon la capture peut saisir une vignette
+  // encore en cours de rendu.
+  await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0))
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())))
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true })
 }
 
 async function openCurrentClaim(page: Page) {
-  await page.getByRole('link', { name: new RegExp(CURRENT_MONTH_LABEL) }).click()
+  await openMyClaim(page, CURRENT_MONTH_LABEL)
 }
 
 test.describe('Écrans de référence (bureau)', () => {

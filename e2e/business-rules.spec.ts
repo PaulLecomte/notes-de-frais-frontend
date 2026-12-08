@@ -13,6 +13,7 @@ import {
   openClaimOf,
   submitNewExpense,
   test,
+  openMyClaim,
   waitForData,
 } from './support/fixtures'
 
@@ -63,9 +64,7 @@ test('une dépense ne peut pas rejoindre une note déjà soumise', async ({ page
 test.describe('Note en brouillon', () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page, accounts.alice)
-    await waitForData(page)
-    await page.getByRole('link', { name: new RegExp(CURRENT_MONTH_LABEL) }).click()
-    await waitForData(page)
+    await openMyClaim(page, CURRENT_MONTH_LABEL)
   })
 
   test('modifier le montant d’une dépense met à jour la ligne et le total', async ({ page }) => {

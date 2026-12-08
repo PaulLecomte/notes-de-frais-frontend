@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { useAuth } from './useAuth'
 
 export interface RequireAuthProps {
@@ -8,10 +8,25 @@ export interface RequireAuthProps {
   admin?: boolean
 }
 
-/** Garde de route : redirige vers la connexion si personne n'est connecté. */
+/** Page où l'utilisateur était quand sa session a expiré (état de navigation de /login). */
+export interface LoginRedirectState {
+  from: string
+}
+
+/**
+ * Garde de route : redirige vers la connexion si personne n'est connecté.
+ * Après une expiration de session, retient la page en cours pour y revenir une fois reconnecté ;
+ * pas après une déconnexion volontaire, où l'utilisateur suivant n'a rien à faire sur cette page.
+ */
 export function RequireAuth({ children, admin = false }: RequireAuthProps) {
-  const { user } = useAuth()
-  if (!user) return <Navigate to="/login" replace />
+  const { user, sessionExpired } = useAuth()
+  const location = useLocation()
+  if (!user) {
+    const state: LoginRedirectState | undefined = sessionExpired
+      ? { from: location.pathname + location.search }
+      : undefined
+    return <Navigate to="/login" replace state={state} />
+  }
   if (admin && user.role !== 'ADMIN') return <Navigate to="/" replace />
   return children
 }

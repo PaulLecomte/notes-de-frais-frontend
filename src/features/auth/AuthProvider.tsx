@@ -8,20 +8,34 @@ import { AuthContext, type AuthContextValue } from './AuthContext'
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
-  // Jeton refusé par l'API : on oublie l'utilisateur, les gardes de route renvoient à la connexion
-  useEffect(() => api.auth.onSessionExpired(() => setUser(null)), [])
+  // Jetons refusés par l'API (même après renouvellement) : on oublie l'utilisateur,
+  // les gardes de route renvoient à la connexion, qui en donne la raison.
+  useEffect(
+    () =>
+      api.auth.onSessionExpired(() => {
+        setUser(null)
+        setSessionExpired(true)
+      }),
+    [],
+  )
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      login: setUser,
+      sessionExpired,
+      login: (next) => {
+        setUser(next)
+        setSessionExpired(false)
+      },
       logout: () => {
         api.auth.logout()
         setUser(null)
+        setSessionExpired(false)
       },
     }),
-    [user],
+    [user, sessionExpired],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

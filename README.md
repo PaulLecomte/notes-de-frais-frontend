@@ -87,7 +87,7 @@ Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur 
 - Le justificatif est servi par `GET /api/expenses/items/{id}/receipt`, qui exige le jeton : une balise `<img src>` ne peut pas l'afficher. Il est téléchargé (`fetch` authentifié) puis affiché par une URL locale `blob:`, libérée dès qu'elle ne sert plus (`useReceiptFile`).
 - Jetons gardés en mémoire uniquement (jamais dans `localStorage`, lisible par tout script injecté) : un rechargement de page déconnecte.
 - Renouvellement transparent du jeton d'accès (`src/api/http.ts`) : avant une requête s'il expire dans moins de 30 s, et après un 401, suivi d'un seul rejeu. Les requêtes simultanées partagent un même appel à `/api/auth/refresh`. Un renouvellement terminé après une déconnexion est ignoré.
-- Si le renouvellement est refusé, la session est fermée et l'utilisateur renvoyé à la connexion. Serveur injoignable : la session est conservée et l'erreur affichée.
+- Si le renouvellement est refusé, la session expire : retour à la connexion avec le message « Votre session a expiré », puis, une fois reconnecté, à la page quittée. Serveur injoignable : la session est conservée et l'erreur affichée.
 
 ## Organisation
 

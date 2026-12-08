@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
 import { DemoAccounts, useAuth } from '@/features/auth'
 import { api, toApiError } from '@/api'
 import { Alert, AuthLayout, Button, Stack, TextField } from '@/ui'
 
 export default function LoginPage() {
-  const { login } = useAuth()
-  const navigate = useNavigate()
+  const { login, sessionExpired } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -20,8 +18,8 @@ export default function LoginPage() {
     setError(null)
     try {
       const res = await api.auth.login(email, password)
+      // La route /login redirige alors l'utilisateur connecté (voir App)
       login(res.user)
-      navigate('/', { replace: true })
     } catch (e) {
       setError(toApiError(e).message)
     } finally {
@@ -32,6 +30,7 @@ export default function LoginPage() {
   return (
     <AuthLayout title="Notes de frais" subtitle="Déclaration, validation et remboursement des frais professionnels">
       {error && <Alert tone="error">{error}</Alert>}
+      {!error && sessionExpired && <Alert tone="info">Votre session a expiré. Reconnectez-vous pour continuer.</Alert>}
 
       <Stack as="form" onSubmit={onSubmit}>
         <TextField

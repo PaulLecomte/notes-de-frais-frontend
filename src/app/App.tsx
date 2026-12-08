@@ -1,5 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { AuthProvider, RequireAuth, useAuth } from '@/features/auth'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { AuthProvider, RequireAuth, useAuth, type LoginRedirectState } from '@/features/auth'
 import ClaimDetailPage from '@/pages/ClaimDetailPage'
 import LoginPage from '@/pages/LoginPage'
 import MyClaimsPage from '@/pages/MyClaimsPage'
@@ -10,9 +10,11 @@ import { AppShell } from './AppShell'
 
 function AppRoutes() {
   const { user } = useAuth()
+  // Une fois connecté : retour à la page quittée lors d'une expiration de session, sinon l'accueil
+  const afterLogin = (useLocation().state as LoginRedirectState | null)?.from ?? '/'
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/login" element={user ? <Navigate to={afterLogin} replace /> : <LoginPage />} />
       <Route
         element={
           <RequireAuth>

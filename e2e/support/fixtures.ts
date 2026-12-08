@@ -102,18 +102,14 @@ export async function submitNewExpense(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Ajouter à la note du mois' }).click()
 }
 
-/**
- * Carte d'une dépense dans le détail d'une note.
- * Seul sélecteur CSS des tests : la page n'expose pas encore de structure sémantique (liste, article)
- * pour une ligne de dépense. À remplacer par un rôle ARIA quand le composant existera.
- */
+/** Carte d'une dépense dans le détail d'une note (élément de la liste des dépenses). */
 export function expenseCard(page: Page, description: string): Locator {
-  return page.locator('.expense-item').filter({ hasText: description })
+  return page.getByRole('listitem').filter({ hasText: description })
 }
 
 /** Carte de la dépense en cours de modification (une seule à la fois). */
 export function expenseEditor(page: Page): Locator {
-  return page.locator('.expense-item').filter({ has: page.getByRole('button', { name: 'Enregistrer' }) })
+  return page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Enregistrer' }) })
 }
 
 /** Ouvre une note depuis la liste de l'équipe (page Validation) ou des remboursements. */

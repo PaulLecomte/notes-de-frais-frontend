@@ -103,12 +103,16 @@ test.describe('Note en brouillon', () => {
     await expect(dialog).toHaveCount(0)
   })
 
-  // Défauts UX connus du code d'origine, corrigés à l'étape « UX / accessibilité » du refactoring.
-  test.fixme('la modale du justificatif se ferme avec la touche Échap', async ({ page }) => {
-    await page.getByRole('button', { name: 'Voir le justificatif billet.svg' }).click()
+  test('la modale du justificatif se ferme avec la touche Échap et rend le focus', async ({ page }) => {
+    const thumbnail = page.getByRole('button', { name: 'Voir le justificatif billet.svg' })
+    await thumbnail.click()
+    await expect(page.getByRole('dialog', { name: 'billet.svg' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(thumbnail).toBeFocused()
   })
+
+  // Défaut UX connu du code d'origine, corrigé à l'étape « UX / accessibilité » du refactoring.
 
   test.fixme('la suppression d’une dépense demande une confirmation', async ({ page }) => {
     await expenseCard(page, 'Train Paris – Lille').getByRole('button', { name: 'Supprimer' }).click()

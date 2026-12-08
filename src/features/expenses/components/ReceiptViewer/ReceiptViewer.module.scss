@@ -1,0 +1,6 @@
+// L'image tient dans la fenêtre sans être déformée
+.image {
+  max-width: 80vw;
+  max-height: 75vh;
+  object-fit: contain;
+}

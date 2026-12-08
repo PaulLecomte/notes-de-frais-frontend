@@ -1,0 +1,24 @@
+@use '@/ui/tokens' as *;
+
+// Vignette de largeur fixe, contenu sur le reste de la ligne
+.card {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: $space-4;
+  align-items: start;
+
+  // Deux classes : l'emporte sur la bordure de Card quel que soit l'ordre de chargement des styles
+  &.refused {
+    opacity: 0.75;
+    border-left: 4px solid $danger;
+  }
+}
+
+// min-width: 0 laisse le contenu se resserrer au lieu d'élargir la grille
+.body {
+  min-width: 0;
+}
+
+.footer {
+  margin-top: $space-6;
+}

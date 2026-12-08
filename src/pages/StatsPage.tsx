@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react'
-import { mockApi, type ApiError, type Category, type StatsDto } from '../mocks/api'
-
-const LABELS: Record<Category, string> = { MEAL: 'Repas', HOTEL: 'Hôtel', TRANSPORT: 'Transport', OTHER: 'Autre' }
-const euros = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
+import { CATEGORIES, CATEGORY_LABELS, formatMonthName } from '@/features/expenses'
+import { mockApi, type ApiError, type StatsDto } from '@/mocks/api'
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  formatAmount,
+  Grid,
+  Inline,
+  Kpi,
+  KpiList,
+  Loader,
+  MeterRow,
+  PageHeader,
+  Stack,
+} from '@/ui'
 
 export default function StatsPage() {
   const [year, setYear] = useState(new Date().getFullYear())
@@ -17,61 +30,67 @@ export default function StatsPage() {
       .catch((e: ApiError) => setError(e.message))
   }, [year])
 
+  // Une seule échelle pour les deux graphiques : les barres restent comparables entre elles
   const max = stats ? Math.max(1, ...Object.values(stats.byCategory), ...Object.values(stats.byMonth)) : 1
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1>Statistiques {year}</h1>
-          <p>Montants déclarés, hors dépenses refusées.</p>
-        </div>
-        <div className="row">
-          <button className="btn btn--small" onClick={() => setYear(year - 1)}>
-            ← {year - 1}
-          </button>
-          <button className="btn btn--small" onClick={() => setYear(year + 1)}>
-            {year + 1} →
-          </button>
-        </div>
-      </div>
-      {error && <div className="alert alert--error">{error}</div>}
+    <>
+      <PageHeader
+        title={`Statistiques ${year}`}
+        description="Montants déclarés, hors dépenses refusées."
+        actions={
+          <Inline>
+            <Button size="sm" onClick={() => setYear(year - 1)}>
+              ← {year - 1}
+            </Button>
+            <Button size="sm" onClick={() => setYear(year + 1)}>
+              {year + 1} →
+            </Button>
+          </Inline>
+        }
+      />
+      {error && <Alert tone="error">{error}</Alert>}
       {!stats ? (
-        <div className="loading">Chargement…</div>
+        <Loader />
       ) : stats.total === 0 ? (
-        <div className="empty">Aucune dépense en {year}.</div>
+        <EmptyState>Aucune dépense en {year}.</EmptyState>
       ) : (
         <>
-          <div className="kpis">
-            <div className="kpi">
-              <div className="kpi__value">{euros(stats.total)}</div>
-              <div className="kpi__label">Total de l'année</div>
-            </div>
-          </div>
-          <div className="grid grid--2">
-            <div className="card stack stack--small">
-              <h2>Par catégorie</h2>
-              {(Object.keys(LABELS) as Category[]).map((c) => (
-                <div key={c} className="stats-row">
-                  <span>{LABELS[c]}</span>
-                  <progress className="progress" value={stats.byCategory[c]} max={max} />
-                  <span className="num">{euros(stats.byCategory[c])}</span>
-                </div>
-              ))}
-            </div>
-            <div className="card stack stack--small">
-              <h2>Par mois</h2>
-              {Object.entries(stats.byMonth).map(([m, v]) => (
-                <div key={m} className="stats-row">
-                  <span>{new Date(`${m}-15T12:00:00`).toLocaleDateString('fr-FR', { month: 'long' })}</span>
-                  <progress className="progress" value={v} max={max} />
-                  <span className="num">{euros(v)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <KpiList>
+            <Kpi value={formatAmount(stats.total)} label="Total de l'année" />
+          </KpiList>
+          <Grid columns={2}>
+            <Card>
+              <Stack gap="sm">
+                <h2>Par catégorie</h2>
+                {CATEGORIES.map((category) => (
+                  <MeterRow
+                    key={category}
+                    label={CATEGORY_LABELS[category]}
+                    value={stats.byCategory[category]}
+                    max={max}
+                    displayValue={formatAmount(stats.byCategory[category])}
+                  />
+                ))}
+              </Stack>
+            </Card>
+            <Card>
+              <Stack gap="sm">
+                <h2>Par mois</h2>
+                {Object.entries(stats.byMonth).map(([month, amount]) => (
+                  <MeterRow
+                    key={month}
+                    label={formatMonthName(month)}
+                    value={amount}
+                    max={max}
+                    displayValue={formatAmount(amount)}
+                  />
+                ))}
+              </Stack>
+            </Card>
+          </Grid>
         </>
       )}
-    </div>
+    </>
   )
 }

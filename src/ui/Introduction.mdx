@@ -26,8 +26,9 @@ src/ui/
 1. **Pas de CSS dans les pages.** Une page assemble des composants ; la mise en page passe par
    `Stack`, `Inline`, `Grid`, `Section`, `PageHeader`. Si un besoin visuel manque, on enrichit un composant.
 2. **Les composants ignorent le métier.** Ils reçoivent des données prêtes à afficher (libellés, montants).
-   Les composants métier (ligne de dépense, statut d'une note) vivent avec leur fonctionnalité et
-   **spécialisent** ceux-ci.
+   Les composants métier (ligne de dépense, statut d'une note) vivent avec leur fonctionnalité,
+   dans `src/features/<fonctionnalité>/components`, et **spécialisent** ceux-ci : ils sont rangés
+   dans la section « Métier » de Storybook.
 3. **Des contrats explicites.** Variantes fermées (`variant`, `tone`, `size`) plutôt que `className` libre ;
    composants de formulaire contrôlés avec une valeur typée (`onValueChange`, `onFileSelect`).
 4. **Accessibles par défaut.** Libellés reliés aux champs, messages d'erreur annoncés, fenêtre modale native

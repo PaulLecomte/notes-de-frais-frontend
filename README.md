@@ -16,12 +16,11 @@ npm install
 npm run dev        # http://localhost:5115
 ```
 
-| Commande              | Effet                                                         |
-| --------------------- | ------------------------------------------------------------- |
-| `npm run dev`         | Serveur de développement sur le port 5115                     |
-| `npm run build`       | Vérification TypeScript (strict) puis build Vite dans `dist/` |
-| `npm run preview`     | Sert le build de `dist/` sur le port 5115                     |
-| `npm run lint:styles` | Vérifie que la feuille Sass `src/styles/main.scss` compile    |
+| Commande          | Effet                                                         |
+| ----------------- | ------------------------------------------------------------- |
+| `npm run dev`     | Serveur de développement sur le port 5115                     |
+| `npm run build`   | Vérification TypeScript (strict) puis build Vite dans `dist/` |
+| `npm run preview` | Sert le build de `dist/` sur le port 5115                     |
 
 Avec Docker, depuis ce dossier : `docker compose up --build -d` (même port), `docker compose down` pour arrêter.
 
@@ -75,10 +74,12 @@ Envoi de fichiers en `multipart/form-data` côté API ; dans le bouchon, le just
 
 ```
 src/
-├── main.tsx          # point d'entrée
-├── App.tsx           # contexte d'authentification, en-tête, routes
-├── pages/            # une page par route
-├── mocks/api.ts      # API bouchonnée (mockApi)
-├── mocks/data.ts     # données de démonstration
-└── styles/main.scss  # feuille de style unique
+├── main.tsx            # point d'entrée
+├── app/                # routes (App) et gabarit des pages connectées (AppShell)
+├── pages/              # une page par route : assemble des composants, sans CSS
+├── features/auth/      # session, garde de route, comptes de démonstration
+├── features/expenses/  # règles, libellés et composants métier des notes de frais
+├── ui/                 # design system : tokens, styles globaux, composants (+ stories)
+├── mocks/api.ts        # API bouchonnée (mockApi)
+└── mocks/data.ts       # données de démonstration
 ```

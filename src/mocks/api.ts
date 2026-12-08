@@ -166,7 +166,12 @@ function login(email: string, password: string): Promise<TokenResponse> {
     const u = user as MockUser
     if (!u.enabled) fail(403, 'ACCOUNT_DISABLED', 'Ce compte est désactivé')
     session = u
-    return { accessToken: `mock-access-${u.id}`, refreshToken: `mock-refresh-${u.id}`, expiresIn: 900, user: toUserDto(u) }
+    return {
+      accessToken: `mock-access-${u.id}`,
+      refreshToken: `mock-refresh-${u.id}`,
+      expiresIn: 900,
+      user: toUserDto(u),
+    }
   })
 }
 
@@ -189,8 +194,19 @@ function demoAccounts(): DemoAccount[] {
 const authApi = { login, me, logout, demoAccounts }
 
 // Les déclarations ci-dessous peuvent ne pas toutes servir dans chaque application.
-void notFound; void forbidden; void conflict; void invalid; void paginate; void nowIso; void todayIso
-void addDays; void requireAdmin; void isAdmin; void nameOf; void summary; void uuid
+void notFound
+void forbidden
+void conflict
+void invalid
+void paginate
+void nowIso
+void todayIso
+void addDays
+void requireAdmin
+void isAdmin
+void nameOf
+void summary
+void uuid
 
 // ======================================================================
 // API de l'application
@@ -261,9 +277,11 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 // ---------- règles (identiques à ExpenseService) ----------
 
 const managerOf = (userId: string) => reports.find((r) => r.employeeId === userId)?.managerId ?? null
-const overCap = (i: Pick<ItemRecord, 'category' | 'amount'>) => CAPS[i.category] !== null && i.amount > (CAPS[i.category] as number)
+const overCap = (i: Pick<ItemRecord, 'category' | 'amount'>) =>
+  CAPS[i.category] !== null && i.amount > (CAPS[i.category] as number)
 const total = (c: ClaimRecord) => round2(c.items.reduce((s, i) => s + i.amount, 0))
-const reimbursable = (c: ClaimRecord) => round2(c.items.filter((i) => i.accepted === true).reduce((s, i) => s + i.amount, 0))
+const reimbursable = (c: ClaimRecord) =>
+  round2(c.items.filter((i) => i.accepted === true).reduce((s, i) => s + i.amount, 0))
 
 function validate(req: ItemRequest) {
   const fields: Record<string, string> = {}
@@ -271,11 +289,13 @@ function validate(req: ItemRequest) {
   else if (req.date > todayIso()) fields.date = "doit être une date dans le passé ou aujourd'hui"
   if (!(req.amount >= 0.01 && req.amount <= 10000)) fields.amount = 'doit être compris entre 0,01 et 10 000'
   if (!req.description.trim()) fields.description = 'ne doit pas être vide'
-  if (overCap(req) && !req.justification?.trim()) fields.justification = `est obligatoire au-delà du plafond de ${CAPS[req.category]} €`
+  if (overCap(req) && !req.justification?.trim())
+    fields.justification = `est obligatoire au-delà du plafond de ${CAPS[req.category]} €`
   if (Object.keys(fields).length) fail(400, 'VALIDATION_ERROR', 'Données invalides', fields)
   const limit = new Date()
   limit.setMonth(limit.getMonth() - 3)
-  if (req.date < toIsoDate(limit)) conflict('EXPENSE_TOO_OLD', 'Une dépense de plus de 3 mois ne peut plus être déclarée')
+  if (req.date < toIsoDate(limit))
+    conflict('EXPENSE_TOO_OLD', 'Une dépense de plus de 3 mois ne peut plus être déclarée')
 }
 
 function checkFile(file: File) {
@@ -286,10 +306,21 @@ function checkFile(file: File) {
 function draftFor(userId: string, month: string): ClaimRecord {
   let c = claims.find((x) => x.userId === userId && x.month === month)
   if (!c) {
-    c = { id: uuid(), userId, month, status: 'DRAFT', items: [], submittedAt: null, reviewedBy: null, reviewedAt: null, reimbursedAt: null }
+    c = {
+      id: uuid(),
+      userId,
+      month,
+      status: 'DRAFT',
+      items: [],
+      submittedAt: null,
+      reviewedBy: null,
+      reviewedAt: null,
+      reimbursedAt: null,
+    }
     claims.push(c)
   }
-  if (c.status !== 'DRAFT') conflict('REPORT_LOCKED', `La note de ${month} est déjà soumise : elle n'est plus modifiable`)
+  if (c.status !== 'DRAFT')
+    conflict('REPORT_LOCKED', `La note de ${month} est déjà soumise : elle n'est plus modifiable`)
   return c
 }
 
@@ -313,15 +344,32 @@ function findClaim(id: string): ClaimRecord {
   return c
 }
 
-const summaryOf = (c: ClaimRecord): ClaimSummaryDto => ({ id: c.id, userId: c.userId, userName: nameOf(c.userId), month: c.month, status: c.status, itemCount: c.items.length, total: total(c), reimbursable: reimbursable(c) })
+const summaryOf = (c: ClaimRecord): ClaimSummaryDto => ({
+  id: c.id,
+  userId: c.userId,
+  userName: nameOf(c.userId),
+  month: c.month,
+  status: c.status,
+  itemCount: c.items.length,
+  total: total(c),
+  reimbursable: reimbursable(c),
+})
 
 function toDto(c: ClaimRecord): ClaimDto {
   const me = currentUser()
   return {
-    id: c.id, userId: c.userId, userName: nameOf(c.userId), month: c.month, status: c.status,
+    id: c.id,
+    userId: c.userId,
+    userName: nameOf(c.userId),
+    month: c.month,
+    status: c.status,
     items: [...c.items].sort((a, b) => a.date.localeCompare(b.date)).map((i) => ({ ...i, overCap: overCap(i) })),
-    total: total(c), reimbursable: reimbursable(c), submittedAt: c.submittedAt,
-    reviewedByName: c.reviewedBy ? nameOf(c.reviewedBy) : null, reviewedAt: c.reviewedAt, reimbursedAt: c.reimbursedAt,
+    total: total(c),
+    reimbursable: reimbursable(c),
+    submittedAt: c.submittedAt,
+    reviewedByName: c.reviewedBy ? nameOf(c.reviewedBy) : null,
+    reviewedAt: c.reviewedAt,
+    reimbursedAt: c.reimbursedAt,
     editable: c.status === 'DRAFT' && c.userId === me.id,
   }
 }
@@ -337,7 +385,19 @@ function addItem(req: ItemRequest, receipt: File | null): Promise<ClaimDto> {
     validate(req)
     const c = draftFor(me.id, req.date.slice(0, 7))
     const file = receipt as File
-    c.items.push({ id: uuid(), date: req.date, category: req.category, amount: round2(req.amount), description: req.description.trim(), justification: req.justification?.trim() || null, receiptName: file.name, receiptType: file.type, receiptUrl: URL.createObjectURL(file), accepted: null, rejectReason: null })
+    c.items.push({
+      id: uuid(),
+      date: req.date,
+      category: req.category,
+      amount: round2(req.amount),
+      description: req.description.trim(),
+      justification: req.justification?.trim() || null,
+      receiptName: file.name,
+      receiptType: file.type,
+      receiptUrl: URL.createObjectURL(file),
+      accepted: null,
+      rejectReason: null,
+    })
     return toDto(c)
   })
 }
@@ -354,10 +414,20 @@ function updateItem(id: string, req: ItemRequest, receipt: File | null): Promise
       claim.items.splice(claim.items.indexOf(item), 1)
       target.items.push(item)
     }
-    Object.assign(item, { date: req.date, category: req.category, amount: round2(req.amount), description: req.description.trim(), justification: req.justification?.trim() || null })
+    Object.assign(item, {
+      date: req.date,
+      category: req.category,
+      amount: round2(req.amount),
+      description: req.description.trim(),
+      justification: req.justification?.trim() || null,
+    })
     if (receipt) {
       if (item.receiptUrl.startsWith('blob:')) URL.revokeObjectURL(item.receiptUrl)
-      Object.assign(item, { receiptName: receipt.name, receiptType: receipt.type, receiptUrl: URL.createObjectURL(receipt) })
+      Object.assign(item, {
+        receiptName: receipt.name,
+        receiptType: receipt.type,
+        receiptUrl: URL.createObjectURL(receipt),
+      })
     }
     return toDto(target)
   })
@@ -377,7 +447,10 @@ function deleteItem(id: string): Promise<ClaimDto> {
 function myClaims(): Promise<ClaimSummaryDto[]> {
   return call('/api/expenses/reports/me', () => {
     const me = currentUser()
-    return claims.filter((c) => c.userId === me.id).sort((a, b) => b.month.localeCompare(a.month)).map(summaryOf)
+    return claims
+      .filter((c) => c.userId === me.id)
+      .sort((a, b) => b.month.localeCompare(a.month))
+      .map(summaryOf)
   })
 }
 
@@ -423,14 +496,19 @@ function review(id: string, decisions: ItemDecision[]): Promise<ClaimDto> {
       if (!d.accepted && !d.reason?.trim()) fields[`items[${i}].reason`] = 'est obligatoire pour une ligne refusée'
     })
     const ids = new Set(decisions.map((d) => d.itemId))
-    if (ids.size !== c.items.length || c.items.some((i) => !ids.has(i.id))) fields.items = 'une décision est attendue pour chaque ligne de la note'
+    if (ids.size !== c.items.length || c.items.some((i) => !ids.has(i.id)))
+      fields.items = 'une décision est attendue pour chaque ligne de la note'
     if (Object.keys(fields).length) fail(400, 'VALIDATION_ERROR', 'Données invalides', fields)
     for (const item of c.items) {
       const d = decisions.find((x) => x.itemId === item.id) as ItemDecision
       item.accepted = d.accepted
       item.rejectReason = d.accepted ? null : (d.reason ?? '').trim()
     }
-    Object.assign(c, { status: c.items.some((i) => i.accepted) ? 'VALIDATED' : 'REJECTED', reviewedBy: me.id, reviewedAt: nowIso() })
+    Object.assign(c, {
+      status: c.items.some((i) => i.accepted) ? 'VALIDATED' : 'REJECTED',
+      reviewedBy: me.id,
+      reviewedAt: nowIso(),
+    })
     return toDto(c)
   })
 }
@@ -439,7 +517,10 @@ function review(id: string, decisions: ItemDecision[]): Promise<ClaimDto> {
 function toReimburse(): Promise<ClaimSummaryDto[]> {
   return call('/api/expenses/admin/reimbursements', () => {
     requireAdmin()
-    return claims.filter((c) => c.status === 'VALIDATED' || c.status === 'REIMBURSED').sort((a, b) => b.month.localeCompare(a.month)).map(summaryOf)
+    return claims
+      .filter((c) => c.status === 'VALIDATED' || c.status === 'REIMBURSED')
+      .sort((a, b) => b.month.localeCompare(a.month))
+      .map(summaryOf)
   })
 }
 
@@ -472,4 +553,17 @@ function stats(year: number): Promise<StatsDto> {
   })
 }
 
-export const mockApi = { ...authApi, addItem, updateItem, deleteItem, myClaims, getClaim, submit, teamClaims, review, toReimburse, reimburse, stats }
+export const mockApi = {
+  ...authApi,
+  addItem,
+  updateItem,
+  deleteItem,
+  myClaims,
+  getClaim,
+  submit,
+  teamClaims,
+  review,
+  toReimburse,
+  reimburse,
+  stats,
+}

@@ -16,12 +16,12 @@ npm install
 npm run dev        # http://localhost:5115
 ```
 
-| Commande | Effet |
-|---|---|
-| `npm run dev` | Serveur de développement sur le port 5115 |
-| `npm run build` | Vérification TypeScript (strict) puis build Vite dans `dist/` |
-| `npm run preview` | Sert le build de `dist/` sur le port 5115 |
-| `npm run lint:styles` | Vérifie que la feuille Sass `src/styles/main.scss` compile |
+| Commande              | Effet                                                         |
+| --------------------- | ------------------------------------------------------------- |
+| `npm run dev`         | Serveur de développement sur le port 5115                     |
+| `npm run build`       | Vérification TypeScript (strict) puis build Vite dans `dist/` |
+| `npm run preview`     | Sert le build de `dist/` sur le port 5115                     |
+| `npm run lint:styles` | Vérifie que la feuille Sass `src/styles/main.scss` compile    |
 
 Avec Docker, depuis ce dossier : `docker compose up --build -d` (même port), `docker compose down` pour arrêter.
 
@@ -29,25 +29,25 @@ Avec Docker, depuis ce dossier : `docker compose up --build -d` (même port), `d
 
 Rappelés sur la page de connexion (bouton « Utiliser »).
 
-| E-mail | Mot de passe | Rôle |
-|---|---|---|
-| admin@example.com | admin123 | ADMIN — comptabilité : rembourse |
-| marc@example.com | marc123 | USER — manager d'Alice et Bob |
-| alice@example.com | alice123 | USER — note du mois en brouillon |
-| bob@example.com | bob123 | USER — note soumise à valider |
+| E-mail            | Mot de passe | Rôle                             |
+| ----------------- | ------------ | -------------------------------- |
+| admin@example.com | admin123     | ADMIN — comptabilité : rembourse |
+| marc@example.com  | marc123      | USER — manager d'Alice et Bob    |
+| alice@example.com | alice123     | USER — note du mois en brouillon |
+| bob@example.com   | bob123       | USER — note soumise à valider    |
 
 ## Routes
 
 Toutes les routes, sauf `/login`, exigent d'être connecté. Les routes **ADMIN** redirigent un utilisateur simple vers l'accueil.
 
-| Route | Page | Accès | Description |
-|---|---|---|---|
-| `/login` | `LoginPage` | Public | Connexion |
-| `/` | `MyClaimsPage` | Connecté | Mes notes mensuelles et ajout d'une dépense |
-| `/claims/:id` | `ClaimDetailPage` | Connecté | Détail d'une note : dépenses, justificatifs, soumission ; revue ligne par ligne (manager) |
-| `/review` | `ReviewListPage` | Connecté | Notes de mes salariés à valider |
-| `/stats` | `StatsPage` | Connecté | Montants par catégorie et par mois |
-| `/reimbursements` | `ReimbursementsPage` | ADMIN | Notes validées à rembourser |
+| Route             | Page                 | Accès    | Description                                                                               |
+| ----------------- | -------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `/login`          | `LoginPage`          | Public   | Connexion                                                                                 |
+| `/`               | `MyClaimsPage`       | Connecté | Mes notes mensuelles et ajout d'une dépense                                               |
+| `/claims/:id`     | `ClaimDetailPage`    | Connecté | Détail d'une note : dépenses, justificatifs, soumission ; revue ligne par ligne (manager) |
+| `/review`         | `ReviewListPage`     | Connecté | Notes de mes salariés à valider                                                           |
+| `/stats`          | `StatsPage`          | Connecté | Montants par catégorie et par mois                                                        |
+| `/reimbursements` | `ReimbursementsPage` | ADMIN    | Notes validées à rembourser                                                               |
 
 ## Endpoints bouchonnés
 

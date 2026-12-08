@@ -11,7 +11,10 @@ export default function StatsPage() {
 
   useEffect(() => {
     setStats(null)
-    mockApi.stats(year).then(setStats).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .stats(year)
+      .then(setStats)
+      .catch((e: ApiError) => setError(e.message))
   }, [year])
 
   const max = stats ? Math.max(1, ...Object.values(stats.byCategory), ...Object.values(stats.byMonth)) : 1
@@ -24,8 +27,12 @@ export default function StatsPage() {
           <p>Montants déclarés, hors dépenses refusées.</p>
         </div>
         <div className="row">
-          <button className="btn btn--small" onClick={() => setYear(year - 1)}>← {year - 1}</button>
-          <button className="btn btn--small" onClick={() => setYear(year + 1)}>{year + 1} →</button>
+          <button className="btn btn--small" onClick={() => setYear(year - 1)}>
+            ← {year - 1}
+          </button>
+          <button className="btn btn--small" onClick={() => setYear(year + 1)}>
+            {year + 1} →
+          </button>
         </div>
       </div>
       {error && <div className="alert alert--error">{error}</div>}
@@ -36,7 +43,10 @@ export default function StatsPage() {
       ) : (
         <>
           <div className="kpis">
-            <div className="kpi"><div className="kpi__value">{euros(stats.total)}</div><div className="kpi__label">Total de l'année</div></div>
+            <div className="kpi">
+              <div className="kpi__value">{euros(stats.total)}</div>
+              <div className="kpi__label">Total de l'année</div>
+            </div>
           </div>
           <div className="grid grid--2">
             <div className="card stack stack--small">

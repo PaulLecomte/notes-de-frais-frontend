@@ -47,7 +47,9 @@ function Layout({ children }: { children: ReactNode }) {
       <header className="app-header">
         <div className="app-header__brand">Notes de frais</div>
         <nav className="app-header__nav">
-          <NavLink to="/" end>Mes notes</NavLink>
+          <NavLink to="/" end>
+            Mes notes
+          </NavLink>
           <NavLink to="/review">Validation</NavLink>
           <NavLink to="/stats">Statistiques</NavLink>
           {user.role === 'ADMIN' && <NavLink to="/reimbursements">Remboursements</NavLink>}
@@ -55,7 +57,9 @@ function Layout({ children }: { children: ReactNode }) {
         <div className="app-header__user">
           <span className="app-header__name">{user.displayName}</span>
           {user.role === 'ADMIN' && <span className="badge badge--accent">admin</span>}
-          <button className="btn btn--ghost btn--small" onClick={logout}>Déconnexion</button>
+          <button className="btn btn--ghost btn--small" onClick={logout}>
+            Déconnexion
+          </button>
         </div>
       </header>
       <main className="app-main">{children}</main>
@@ -79,11 +83,46 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
-            <Route path="/" element={<RequireAuth><MyClaimsPage /></RequireAuth>} />
-            <Route path="/claims/:id" element={<RequireAuth><ClaimDetailPage /></RequireAuth>} />
-            <Route path="/review" element={<RequireAuth><ReviewListPage /></RequireAuth>} />
-            <Route path="/stats" element={<RequireAuth><StatsPage /></RequireAuth>} />
-            <Route path="/reimbursements" element={<RequireAuth admin><ReimbursementsPage /></RequireAuth>} />
+            <Route
+              path="/"
+              element={
+                <RequireAuth>
+                  <MyClaimsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/claims/:id"
+              element={
+                <RequireAuth>
+                  <ClaimDetailPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/review"
+              element={
+                <RequireAuth>
+                  <ReviewListPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/stats"
+              element={
+                <RequireAuth>
+                  <StatsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/reimbursements"
+              element={
+                <RequireAuth admin>
+                  <ReimbursementsPage />
+                </RequireAuth>
+              }
+            />
             <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
           </Routes>
         </Layout>

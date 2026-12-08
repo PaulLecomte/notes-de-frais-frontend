@@ -3,7 +3,13 @@ import { Link } from 'react-router'
 import { mockApi, type ApiError, type ClaimStatus, type ClaimSummaryDto } from '../mocks/api'
 
 const euros = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
-const LABELS: Record<ClaimStatus, string> = { DRAFT: 'Brouillon', SUBMITTED: 'À valider', VALIDATED: 'Validée', REJECTED: 'Refusée', REIMBURSED: 'Remboursée' }
+const LABELS: Record<ClaimStatus, string> = {
+  DRAFT: 'Brouillon',
+  SUBMITTED: 'À valider',
+  VALIDATED: 'Validée',
+  REJECTED: 'Refusée',
+  REIMBURSED: 'Remboursée',
+}
 
 export default function ReviewListPage() {
   const [status, setStatus] = useState<ClaimStatus | ''>('SUBMITTED')
@@ -12,7 +18,10 @@ export default function ReviewListPage() {
 
   useEffect(() => {
     setClaims(null)
-    mockApi.teamClaims(status || undefined).then(setClaims).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .teamClaims(status || undefined)
+      .then(setClaims)
+      .catch((e: ApiError) => setError(e.message))
   }, [status])
 
   return (
@@ -49,7 +58,9 @@ export default function ReviewListPage() {
           <tbody>
             {claims.map((c) => (
               <tr key={c.id}>
-                <td><Link to={`/claims/${c.id}`}>{c.userName}</Link></td>
+                <td>
+                  <Link to={`/claims/${c.id}`}>{c.userName}</Link>
+                </td>
                 <td>{c.month}</td>
                 <td className="num">{c.itemCount}</td>
                 <td className="num">{euros(c.total)}</td>

@@ -88,7 +88,9 @@ export default function LoginPage() {
               ))}
             </tbody>
           </table>
-          <p className="muted small">Données en mémoire : elles sont réinitialisées à chaque rechargement de la page.</p>
+          <p className="muted small">
+            Données en mémoire : elles sont réinitialisées à chaque rechargement de la page.
+          </p>
         </div>
       </div>
     </div>

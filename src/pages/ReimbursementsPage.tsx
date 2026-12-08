@@ -10,7 +10,10 @@ export default function ReimbursementsPage() {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    mockApi.toReimburse().then(setClaims).catch((e: ApiError) => setError(e.message))
+    mockApi
+      .toReimburse()
+      .then(setClaims)
+      .catch((e: ApiError) => setError(e.message))
   }, [reload])
 
   async function reimburse(c: ClaimSummaryDto) {
@@ -46,10 +49,16 @@ export default function ReimbursementsPage() {
               <tbody>
                 {due.map((c) => (
                   <tr key={c.id}>
-                    <td><Link to={`/claims/${c.id}`}>{c.userName}</Link></td>
+                    <td>
+                      <Link to={`/claims/${c.id}`}>{c.userName}</Link>
+                    </td>
                     <td>{c.month}</td>
                     <td className="num strong">{euros(c.reimbursable)}</td>
-                    <td><button className="btn btn--primary btn--small" onClick={() => reimburse(c)}>Marquer remboursée</button></td>
+                    <td>
+                      <button className="btn btn--primary btn--small" onClick={() => reimburse(c)}>
+                        Marquer remboursée
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -57,7 +66,9 @@ export default function ReimbursementsPage() {
           )}
           <div className="section">
             <h2>Déjà remboursées</h2>
-            {done.length === 0 ? <div className="empty">Aucune.</div> : (
+            {done.length === 0 ? (
+              <div className="empty">Aucune.</div>
+            ) : (
               <table className="table card">
                 <tbody>
                   {done.map((c) => (

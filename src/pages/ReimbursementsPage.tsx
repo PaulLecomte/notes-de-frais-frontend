@@ -1,8 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { mockApi, type ApiError, type ClaimSummaryDto } from '../mocks/api'
+import { mockApi, type ApiError, type ClaimSummaryDto } from '@/mocks/api'
+import {
+  Alert,
+  Button,
+  DataTable,
+  EmptyState,
+  formatAmount,
+  Loader,
+  PageHeader,
+  Section,
+  type DataTableColumn,
+} from '@/ui'
 
-const euros = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
+const DONE_COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
+  { id: 'employee', header: 'Salarié', cell: (claim) => claim.userName },
+  { id: 'month', header: 'Mois', cell: (claim) => claim.month },
+  { id: 'amount', header: 'Montant remboursé', numeric: true, cell: (claim) => formatAmount(claim.reimbursable) },
+]
 
 export default function ReimbursementsPage() {
   const [claims, setClaims] = useState<ClaimSummaryDto[] | null>(null)
@@ -16,74 +31,79 @@ export default function ReimbursementsPage() {
       .catch((e: ApiError) => setError(e.message))
   }, [reload])
 
-  async function reimburse(c: ClaimSummaryDto) {
+  async function reimburse(claim: ClaimSummaryDto) {
     try {
-      await mockApi.reimburse(c.id)
+      await mockApi.reimburse(claim.id)
       setReload((n) => n + 1)
     } catch (e) {
       setError((e as ApiError).message)
     }
   }
 
+  const dueColumns: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
+    { id: 'employee', header: 'Salarié', cell: (claim) => <Link to={`/claims/${claim.id}`}>{claim.userName}</Link> },
+    { id: 'month', header: 'Mois', cell: (claim) => claim.month },
+    {
+      id: 'amount',
+      header: 'Montant remboursable',
+      numeric: true,
+      strong: true,
+      cell: (claim) => formatAmount(claim.reimbursable),
+    },
+    {
+      id: 'action',
+      header: 'Action',
+      cell: (claim) => (
+        <Button variant="primary" size="sm" onClick={() => reimburse(claim)}>
+          Marquer remboursée
+        </Button>
+      ),
+    },
+  ]
+
   const due = claims?.filter((c) => c.status === 'VALIDATED') ?? []
   const done = claims?.filter((c) => c.status === 'REIMBURSED') ?? []
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1>Remboursements</h1>
-          <p>Notes validées par les managers : seules les lignes acceptées sont remboursées.</p>
-        </div>
-      </div>
-      {error && <div className="alert alert--error">{error}</div>}
+    <>
+      <PageHeader
+        title="Remboursements"
+        description="Notes validées par les managers : seules les lignes acceptées sont remboursées."
+      />
+      {error && <Alert tone="error">{error}</Alert>}
       {!claims ? (
-        <div className="loading">Chargement…</div>
+        <Loader />
       ) : (
         <>
           <h2>À rembourser ({due.length})</h2>
           {due.length === 0 ? (
-            <div className="empty">Rien à rembourser.</div>
+            <EmptyState>Rien à rembourser.</EmptyState>
           ) : (
-            <table className="table card">
-              <tbody>
-                {due.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <Link to={`/claims/${c.id}`}>{c.userName}</Link>
-                    </td>
-                    <td>{c.month}</td>
-                    <td className="num strong">{euros(c.reimbursable)}</td>
-                    <td>
-                      <button className="btn btn--primary btn--small" onClick={() => reimburse(c)}>
-                        Marquer remboursée
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              caption="Notes à rembourser"
+              columns={dueColumns}
+              rows={due}
+              getRowKey={(claim) => claim.id}
+              framed
+              hideHeader
+            />
           )}
-          <div className="section">
-            <h2>Déjà remboursées</h2>
+          <Section title="Déjà remboursées">
             {done.length === 0 ? (
-              <div className="empty">Aucune.</div>
+              <EmptyState>Aucune.</EmptyState>
             ) : (
-              <table className="table card">
-                <tbody>
-                  {done.map((c) => (
-                    <tr key={c.id}>
-                      <td>{c.userName}</td>
-                      <td>{c.month}</td>
-                      <td className="num">{euros(c.reimbursable)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                caption="Notes déjà remboursées"
+                columns={DONE_COLUMNS}
+                rows={done}
+                getRowKey={(claim) => claim.id}
+                framed
+                hideHeader
+              />
             )}
-          </div>
+          </Section>
         </>
       )}
-    </div>
+    </>
   )
 }

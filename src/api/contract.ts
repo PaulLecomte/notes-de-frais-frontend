@@ -2,12 +2,16 @@ import type {
   ClaimDto,
   ClaimStatus,
   ClaimSummaryDto,
+  CreateUserRequest,
   DemoAccount,
   ItemDecision,
   ItemRequest,
+  Page,
   StatsDto,
   TokenResponse,
+  UpdateUserRequest,
   UserDto,
+  UserQuery,
 } from './types'
 
 // Contrat de l'API vu par l'application. Deux implémentations le respectent :
@@ -54,7 +58,20 @@ export interface ExpensesApi {
   stats(year: number): Promise<StatsDto>
 }
 
+/** Gestion des comptes : ADMIN uniquement (403 sinon). */
+export interface UsersApi {
+  /** GET /api/users?search=&page=&size= — triés par nom affiché */
+  list(query: UserQuery): Promise<Page<UserDto>>
+  /** POST /api/users — 409 EMAIL_ALREADY_USED */
+  create(user: CreateUserRequest): Promise<UserDto>
+  /** PUT /api/users/{id} — 409 EMAIL_ALREADY_USED, LAST_ADMIN_REQUIRED */
+  update(id: string, user: UpdateUserRequest): Promise<UserDto>
+  /** DELETE /api/users/{id} — supprime aussi ses notes de frais ; 409 LAST_ADMIN_REQUIRED */
+  remove(id: string): Promise<void>
+}
+
 export interface Api {
   auth: AuthApi
   expenses: ExpensesApi
+  users: UsersApi
 }

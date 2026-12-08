@@ -1,7 +1,16 @@
 import type { Api } from './contract'
-import { requestBlob, requestJson } from './http'
+import { request, requestBlob, requestJson } from './http'
 import { session } from './session'
-import type { ClaimDto, ClaimSummaryDto, ItemDecision, ItemRequest, StatsDto, TokenResponse, UserDto } from './types'
+import type {
+  ClaimDto,
+  ClaimSummaryDto,
+  ItemDecision,
+  ItemRequest,
+  Page,
+  StatsDto,
+  TokenResponse,
+  UserDto,
+} from './types'
 
 /** Formulaire multipart d'une dépense : partie `data` en JSON, fichier `receipt` facultatif. */
 function itemForm(item: ItemRequest, receipt: File | null): FormData {
@@ -48,5 +57,15 @@ export const httpApi = {
     toReimburse: () => requestJson<ClaimSummaryDto[]>('/api/expenses/admin/reimbursements'),
     reimburse: (claimId) => requestJson<ClaimDto>(`/api/expenses/reports/${id(claimId)}/reimburse`, { method: 'POST' }),
     stats: (year) => requestJson<StatsDto>('/api/expenses/stats', { query: { year } }),
+  },
+  users: {
+    list: ({ search, page, size }) =>
+      requestJson<Page<UserDto>>('/api/users', { query: { search: search?.trim() || undefined, page, size } }),
+    create: (user) => requestJson<UserDto>('/api/users', { method: 'POST', json: user }),
+    update: (userId, user) => requestJson<UserDto>(`/api/users/${id(userId)}`, { method: 'PUT', json: user }),
+    // 204 sans corps
+    async remove(userId) {
+      await request(`/api/users/${id(userId)}`, { method: 'DELETE' })
+    },
   },
 } satisfies Api

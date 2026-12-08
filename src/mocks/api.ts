@@ -9,13 +9,16 @@ import type {
   ClaimDto,
   ClaimStatus,
   ClaimSummaryDto,
+  CreateUserRequest,
   DemoAccount,
   ItemDecision,
   ItemRequest,
   Page,
   StatsDto,
   TokenResponse,
+  UpdateUserRequest,
   UserDto,
+  UserQuery,
   UserSummary,
 } from '@/api/types'
 import { CAPS } from '@/api/types'
@@ -480,6 +483,103 @@ function stats(year: number): Promise<StatsDto> {
   })
 }
 
+// ---------- gestion des utilisateurs (identique à UserService) ----------
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
+const normalizeEmail = (email: string) => email.trim().toLowerCase()
+const isActiveAdmin = (u: MockUser) => isAdmin(u) && u.enabled
+
+function findUser(id: string): MockUser {
+  return users.find((u) => u.id === id) ?? notFound('Utilisateur')
+}
+
+/** Règle §4.4 : il doit rester au moins un ADMIN actif autre que `excludedId`. */
+function ensureAnotherActiveAdmin(excludedId: string) {
+  if (!users.some((u) => u.id !== excludedId && isActiveAdmin(u)))
+    conflict('LAST_ADMIN_REQUIRED', "L'application doit conserver au moins un administrateur actif")
+}
+
+function ensureEmailFree(email: string, exceptId?: string) {
+  if (users.some((u) => u.email === email && u.id !== exceptId))
+    conflict('EMAIL_ALREADY_USED', 'Cet email est déjà utilisé')
+}
+
+/** Contraintes de CreateUserRequest / UpdateUserRequest (Bean Validation). */
+function validateUser(req: { email: string; displayName: string; password?: string }) {
+  const fields: Record<string, string> = {}
+  if (!req.email.trim()) fields.email = 'ne doit pas être vide'
+  else if (!EMAIL_PATTERN.test(req.email.trim()) || req.email.length > 255)
+    fields.email = 'doit être une adresse électronique syntaxiquement correcte'
+  if (req.password !== undefined && (req.password.length < 8 || req.password.length > 100))
+    fields.password = 'la taille doit être comprise entre 8 et 100'
+  if (!req.displayName.trim()) fields.displayName = 'ne doit pas être vide'
+  else if (req.displayName.length > 100) fields.displayName = 'la taille doit être comprise entre 0 et 100'
+  if (Object.keys(fields).length) fail(400, 'VALIDATION_ERROR', 'Données invalides', fields)
+}
+
+/** GET /api/users */
+function listUsers({ search, page, size }: UserQuery) {
+  return call('/api/users', () => {
+    requireAdmin()
+    const term = search?.trim().toLowerCase()
+    const found = users
+      .filter((u) => !term || u.email.includes(term) || u.displayName.toLowerCase().includes(term))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr'))
+    return paginate(found.map(toUserDto), page, size)
+  })
+}
+
+/** POST /api/users */
+function createUser(req: CreateUserRequest) {
+  return call('/api/users', () => {
+    requireAdmin()
+    validateUser(req)
+    const email = normalizeEmail(req.email)
+    ensureEmailFree(email)
+    const user: MockUser = {
+      id: uuid(),
+      email,
+      password: req.password,
+      displayName: req.displayName.trim(),
+      role: req.role,
+      enabled: true,
+    }
+    users.push(user)
+    return toUserDto(user)
+  })
+}
+
+/** PUT /api/users/{id} */
+function updateUser(id: string, req: UpdateUserRequest) {
+  return call(`/api/users/${id}`, () => {
+    requireAdmin()
+    const user = findUser(id)
+    validateUser(req)
+    if (isActiveAdmin(user) && (req.role !== 'ADMIN' || !req.enabled)) ensureAnotherActiveAdmin(user.id)
+    const email = normalizeEmail(req.email)
+    ensureEmailFree(email, user.id)
+    Object.assign(user, { email, displayName: req.displayName.trim(), role: req.role, enabled: req.enabled })
+    return toUserDto(user)
+  })
+}
+
+/** DELETE /api/users/{id} — comme la base (ON DELETE CASCADE) : ses notes et ses liens manager disparaissent. */
+function removeUser(id: string) {
+  return call(`/api/users/${id}`, () => {
+    requireAdmin()
+    const user = findUser(id)
+    if (isActiveAdmin(user)) ensureAnotherActiveAdmin(user.id)
+    users.splice(users.indexOf(user), 1)
+    removeWhere(claims, (c) => c.userId === id)
+    removeWhere(reports, (r) => r.employeeId === id || r.managerId === id)
+    claims.filter((c) => c.reviewedBy === id).forEach((c) => (c.reviewedBy = null))
+  })
+}
+
+function removeWhere<T>(list: T[], predicate: (item: T) => boolean) {
+  for (let i = list.length - 1; i >= 0; i -= 1) if (predicate(list[i])) list.splice(i, 1)
+}
+
 /** API bouchonnée : même contrat que le client HTTP du vrai backend. */
 export const mockApi = {
   auth: authApi,
@@ -497,4 +597,5 @@ export const mockApi = {
     reimburse,
     stats,
   },
+  users: { list: listUsers, create: createUser, update: updateUser, remove: removeUser },
 } satisfies Api

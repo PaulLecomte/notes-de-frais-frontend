@@ -16,6 +16,31 @@ export interface UserDto {
   updatedAt?: string
 }
 
+/** POST /api/users — le compte est créé actif. */
+export interface CreateUserRequest {
+  /** Unique ; stocké en minuscules. */
+  email: string
+  /** Mot de passe initial, 8 à 100 caractères. */
+  password: string
+  displayName: string
+  role: Role
+}
+
+/** PUT /api/users/{id} — il doit toujours rester au moins un ADMIN actif. */
+export interface UpdateUserRequest {
+  email: string
+  displayName: string
+  role: Role
+  enabled: boolean
+}
+
+/** Paramètres de GET /api/users : recherche sur l'e-mail ou le nom, pagination (page à partir de 0). */
+export interface UserQuery {
+  search?: string
+  page?: number
+  size?: number
+}
+
 /** Vue publique minimale d'un utilisateur. */
 export interface UserSummary {
   id: string

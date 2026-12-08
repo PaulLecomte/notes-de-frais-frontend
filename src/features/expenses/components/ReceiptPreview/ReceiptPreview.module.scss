@@ -1,0 +1,8 @@
+@use '@/ui/tokens' as *;
+
+.image {
+  max-width: 160px;
+  max-height: 200px;
+  border: 1px solid $border;
+  border-radius: $radius-small;
+}

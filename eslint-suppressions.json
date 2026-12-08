@@ -13,14 +13,6 @@
       "count": 1
     }
   },
-  "src/pages/MyClaimsPage.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    },
-    "react-refresh/only-export-components": {
-      "count": 1
-    }
-  },
   "src/pages/ReviewListPage.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

@@ -3,6 +3,7 @@
 // - react-hooks / react-refresh : règles des hooks et compatibilité HMR de Vite (application)
 // - jsx-a11y : accessibilité, partie des bonnes pratiques UX/UI attendues (application)
 // - playwright : bonnes pratiques des tests E2E (await oublié, test.only, attentes fragiles…)
+// - storybook : stories conformes au format CSF (export par défaut, noms de stories…)
 // - eslint-config-prettier : désactive les règles de mise en forme, laissées à Prettier
 import js from '@eslint/js'
 import prettier from 'eslint-config-prettier'
@@ -10,6 +11,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import playwright from 'eslint-plugin-playwright'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import storybook from 'eslint-plugin-storybook'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -30,9 +32,9 @@ export default defineConfig([
     },
   },
 
-  // Application React (navigateur)
+  // Application React (navigateur) et sa configuration Storybook
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', '.storybook/**/*.{ts,tsx}'],
     extends: [
       reactHooks.configs.flat['recommended-latest'],
       reactRefresh.configs.vite,
@@ -54,6 +56,16 @@ export default defineConfig([
     rules: {
       // Helpers qui contiennent eux-mêmes un expect
       'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectScreen'] }],
+    },
+  },
+
+  // Stories Storybook
+  ...storybook.configs['flat/recommended'],
+  {
+    files: ['**/*.stories.{ts,tsx}'],
+    rules: {
+      // Une story exporte des objets de configuration, pas des composants
+      'react-refresh/only-export-components': 'off',
     },
   },
 

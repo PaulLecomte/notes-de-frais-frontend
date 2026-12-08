@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# Design system — Notes de frais
+
+Bibliothèque de composants de l'application de notes de frais, extraite du code d'origine
+**sans changer son apparence** (vérifié par les tests de non-régression visuelle Playwright).
+
+## Organisation
+
+```
+src/ui/
+├── tokens/          # valeurs de base : couleurs, espacements, typographie, formes, points de rupture
+├── styles/global.scss  # reset et éléments HTML de base, importé une seule fois
+├── components/<Nom>/   # un dossier autoporteur par composant
+│   ├── <Nom>.tsx           # composant et son contrat (props typées et documentées)
+│   ├── <Nom>.module.scss   # ses styles, isolés (CSS Modules), construits sur les tokens
+│   ├── <Nom>.stories.tsx   # ses cas d'usage et ses tests d'interaction
+│   └── index.ts            # API publique du dossier
+└── index.ts         # point d'entrée unique : import { Button } from '@/ui'
+```
+
+## Règles
+
+1. **Pas de CSS dans les pages.** Une page assemble des composants ; la mise en page passe par
+   `Stack`, `Inline`, `Grid`, `Section`, `PageHeader`. Si un besoin visuel manque, on enrichit un composant.
+2. **Les composants ignorent le métier.** Ils reçoivent des données prêtes à afficher (libellés, montants).
+   Les composants métier (ligne de dépense, statut d'une note) vivent avec leur fonctionnalité et
+   **spécialisent** ceux-ci.
+3. **Des contrats explicites.** Variantes fermées (`variant`, `tone`, `size`) plutôt que `className` libre ;
+   composants de formulaire contrôlés avec une valeur typée (`onValueChange`, `onFileSelect`).
+4. **Accessibles par défaut.** Libellés reliés aux champs, messages d'erreur annoncés, fenêtre modale native
+   (Échap, focus), tableaux légendés. Chaque story est contrôlée par l'addon a11y (axe).
+5. **Des tokens, jamais de valeurs en dur.** Les modules SCSS importent `src/ui/tokens`.
+
+## Fidélité au visuel d'origine
+
+Certaines bizarreries du CSS d'origine sont **volontairement conservées** et documentées dans le code,
+pour respecter la consigne « ne pas changer le visuel » ; elles sont candidates à l'étape UX :
+
+- les montants des tableaux restent alignés à gauche (règle `.num` écrasée par `.table td`) ;
+- l'échelle typographique garde des tailles très proches (0,8 / 0,85 / 0,875 / 0,9 rem).

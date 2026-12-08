@@ -108,6 +108,12 @@ test.describe('Écrans de référence (bureau)', () => {
     await navigateTo(page, 'Remboursements')
     await expectScreen(page, 'reimbursements')
   })
+
+  test('utilisateurs', async ({ page }) => {
+    await loginAs(page, accounts.admin)
+    await navigateTo(page, 'Utilisateurs')
+    await expectScreen(page, 'users')
+  })
 })
 
 test.describe('Écrans de référence (mobile)', () => {

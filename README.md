@@ -60,6 +60,7 @@ Toutes les routes, sauf `/login`, exigent d'être connecté. Les routes **ADMIN*
 | `/review`         | `ReviewListPage`     | Connecté | Notes de mes salariés à valider                                                           |
 | `/stats`          | `StatsPage`          | Connecté | Montants par catégorie et par mois                                                        |
 | `/reimbursements` | `ReimbursementsPage` | ADMIN    | Notes validées à rembourser                                                               |
+| `/users`          | `UsersPage`          | ADMIN    | Comptes : recherche, création, modification (rôle, activation), suppression               |
 
 ## Endpoints utilisés
 
@@ -80,6 +81,10 @@ Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur 
 - `GET /api/expenses/admin/reimbursements` — ADMIN
 - `POST /api/expenses/reports/{id}/reimburse` — ADMIN, note validée
 - `GET /api/expenses/stats?year=` — hors lignes refusées (ADMIN : tout le monde)
+- `GET /api/users?search=&page=&size=` — ADMIN, paginé, trié par nom
+- `POST /api/users` — ADMIN ; 409 `EMAIL_ALREADY_USED`
+- `PUT /api/users/{id}` — ADMIN ; 409 `LAST_ADMIN_REQUIRED` (il reste toujours un admin actif)
+- `DELETE /api/users/{id}` — ADMIN ; supprime aussi les notes de frais du compte (cascade en base)
 
 ## Points techniques
 
@@ -87,6 +92,7 @@ Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur 
 - Le justificatif est servi par `GET /api/expenses/items/{id}/receipt`, qui exige le jeton : une balise `<img src>` ne peut pas l'afficher. Il est téléchargé (`fetch` authentifié) puis affiché par une URL locale `blob:`, libérée dès qu'elle ne sert plus (`useReceiptFile`).
 - Jetons gardés en mémoire uniquement (jamais dans `localStorage`, lisible par tout script injecté) : un rechargement de page déconnecte.
 - Renouvellement transparent du jeton d'accès (`src/api/http.ts`) : avant une requête s'il expire dans moins de 30 s, et après un 401, suivi d'un seul rejeu. Les requêtes simultanées partagent un même appel à `/api/auth/refresh`. Un renouvellement terminé après une déconnexion est ignoré.
+- Page Utilisateurs : l'admin ne peut ni supprimer son propre compte ni changer son rôle ou son statut (règle d'interface, plus stricte que l'API) : se retirer ses droits couperait sa session en plein travail.
 - Si le renouvellement est refusé, la session expire : retour à la connexion avec le message « Votre session a expiré », puis, une fois reconnecté, à la page quittée. Serveur injoignable : la session est conservée et l'erreur affichée.
 
 ## Organisation
@@ -98,6 +104,7 @@ src/
 ├── pages/              # une page par route : assemble des composants, sans CSS
 ├── features/auth/      # session, garde de route, comptes de démonstration
 ├── features/expenses/  # règles, libellés et composants métier des notes de frais
+├── features/users/     # libellés et composants métier de la gestion des comptes
 ├── ui/                 # design system : tokens, styles globaux, composants (+ stories)
 ├── api/                # contrat de l'API, types (DTO), client HTTP, session
 ├── mocks/api.ts        # API bouchonnée (même contrat)

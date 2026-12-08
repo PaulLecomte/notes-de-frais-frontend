@@ -8,7 +8,11 @@ const NAVIGATION: ReadonlyArray<AppNavItem> = [
   { to: '/stats', label: 'Statistiques' },
 ]
 
-const ADMIN_NAVIGATION: ReadonlyArray<AppNavItem> = [...NAVIGATION, { to: '/reimbursements', label: 'Remboursements' }]
+const ADMIN_NAVIGATION: ReadonlyArray<AppNavItem> = [
+  ...NAVIGATION,
+  { to: '/reimbursements', label: 'Remboursements' },
+  { to: '/users', label: 'Utilisateurs' },
+]
 
 /** Gabarit des pages connectées : menu selon le rôle, utilisateur et déconnexion. */
 export function AppShell() {

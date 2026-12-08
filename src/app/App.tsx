@@ -6,6 +6,7 @@ import MyClaimsPage from '@/pages/MyClaimsPage'
 import ReimbursementsPage from '@/pages/ReimbursementsPage'
 import ReviewListPage from '@/pages/ReviewListPage'
 import StatsPage from '@/pages/StatsPage'
+import UsersPage from '@/pages/UsersPage'
 import { AppShell } from './AppShell'
 
 function AppRoutes() {
@@ -31,6 +32,14 @@ function AppRoutes() {
           element={
             <RequireAuth admin>
               <ReimbursementsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <RequireAuth admin>
+              <UsersPage />
             </RequireAuth>
           }
         />

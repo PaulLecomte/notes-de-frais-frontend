@@ -13,7 +13,12 @@ export const accounts = {
   bob: { email: 'bob@example.com', password: 'bob123', name: 'Bob Durand' },
 } as const
 
-export type Account = (typeof accounts)[keyof typeof accounts]
+/** Un compte de démonstration, ou un compte créé pendant un test. */
+export interface Account {
+  readonly email: string
+  readonly password: string
+  readonly name: string
+}
 
 /**
  * Date figée : les données de démo sont calculées à partir du mois courant et la règle
@@ -67,7 +72,7 @@ export async function switchUser(page: Page, account: Account): Promise<void> {
 
 export async function navigateTo(
   page: Page,
-  link: 'Mes notes' | 'Validation' | 'Statistiques' | 'Remboursements',
+  link: 'Mes notes' | 'Validation' | 'Statistiques' | 'Remboursements' | 'Utilisateurs',
 ): Promise<void> {
   const navLink = page.getByRole('navigation').getByRole('link', { name: link, exact: true })
   await navLink.click()

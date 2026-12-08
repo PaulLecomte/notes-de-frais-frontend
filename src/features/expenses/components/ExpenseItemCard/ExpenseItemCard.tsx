@@ -32,6 +32,7 @@ export function ExpenseItemCard({ item, onOpenReceipt, children, footer }: Expen
       <Thumbnail
         src={receipt.url ?? undefined}
         fallback={isImage ? undefined : 'PDF'}
+        loading={isImage && receipt.url === null && !receipt.failed}
         label={`Voir le justificatif ${item.receiptName}`}
         onClick={onOpenReceipt}
       />

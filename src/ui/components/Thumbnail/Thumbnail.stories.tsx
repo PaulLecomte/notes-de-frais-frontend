@@ -31,6 +31,15 @@ export const Fallback: Story = {
   args: { src: undefined, fallback: 'PDF', label: 'Voir le justificatif facture.pdf' },
 }
 
+/** Image pas encore disponible (téléchargement en cours) : la vignette est vide et l'annonce (aria-busy). */
+export const Loading: Story = {
+  name: 'Chargement',
+  args: { src: undefined, loading: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button')).toHaveAttribute('aria-busy', 'true')
+  },
+}
+
 export const Gallery: Story = {
   name: 'Galerie',
   render: (args) => (

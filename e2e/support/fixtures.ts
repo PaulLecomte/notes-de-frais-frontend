@@ -90,9 +90,13 @@ export async function openMyClaim(page: Page, monthLabel: string): Promise<void>
   await waitForClaimPage(page)
 }
 
-/** Attend la fin des chargements (le bouchon simule 200 à 500 ms de latence). */
+/**
+ * Attend la fin des chargements (le bouchon simule 200 à 500 ms de latence) : plus de « Chargement… »,
+ * ni d'élément occupé (aria-busy), comme une vignette dont le justificatif se télécharge.
+ */
 export async function waitForData(page: Page): Promise<void> {
   await expect(page.getByText('Chargement…')).toHaveCount(0)
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
 }
 
 export interface NewExpense {

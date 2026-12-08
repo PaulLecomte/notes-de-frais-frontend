@@ -4,6 +4,7 @@ import type { ItemDto } from '@/api'
 import { Amount, Badge, Card, CardMeta, CardTitle, Inline, Text, Thumbnail } from '@/ui'
 import { formatDate } from '../../format'
 import { CATEGORY_LABELS } from '../../labels'
+import { useReceiptFile } from '../../receipts'
 import styles from './ExpenseItemCard.module.scss'
 
 export interface ExpenseItemCardProps {
@@ -19,14 +20,18 @@ export interface ExpenseItemCardProps {
 /**
  * Ligne de dépense dans le détail d'une note : vignette du justificatif à gauche, contenu à droite.
  * Élément de liste (<li>) : à placer dans une liste, par exemple <Stack as="ul">.
+ * La vignette d'une image est chargée depuis l'API (voir useReceiptFile).
  * Une dépense refusée par le manager est atténuée et marquée d'un liseré rouge.
  */
 export function ExpenseItemCard({ item, onOpenReceipt, children, footer }: ExpenseItemCardProps) {
+  const isImage = item.receiptType.startsWith('image/')
+  // Seules les images ont un aperçu : un PDF n'est téléchargé qu'à l'ouverture
+  const receipt = useReceiptFile(isImage ? item : null)
   return (
     <Card as="li" className={clsx(styles.card, item.accepted === false && styles.refused)}>
       <Thumbnail
-        src={item.receiptType.startsWith('image/') ? item.receiptUrl : undefined}
-        fallback="PDF"
+        src={receipt.url ?? undefined}
+        fallback={isImage ? undefined : 'PDF'}
         label={`Voir le justificatif ${item.receiptName}`}
         onClick={onOpenReceipt}
       />

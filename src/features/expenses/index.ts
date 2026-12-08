@@ -19,4 +19,5 @@ export {
   CLAIM_STATUS_TONES,
   TEAM_CLAIM_STATUS_LABELS,
 } from './labels'
+export { ReceiptLoaderContext, useReceiptFile, type ReceiptFile, type ReceiptLoader } from './receipts'
 export { capOf, isOverCap } from './rules'

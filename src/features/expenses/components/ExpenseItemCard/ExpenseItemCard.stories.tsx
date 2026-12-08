@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { Button, Stack } from '@/ui'
-import { sampleItem, sampleOverCapItem, samplePdfItem } from '../../storyData'
+import { sampleItem, sampleOverCapItem, samplePdfItem, withSampleReceipts } from '../../storyData'
 import { ExpenseItemCard, ExpenseItemDetails } from './ExpenseItemCard'
 
 const meta = {
@@ -15,6 +15,7 @@ const meta = {
         <Story />
       </Stack>
     ),
+    withSampleReceipts,
   ],
   render: (args) => (
     <ExpenseItemCard {...args}>
@@ -31,6 +32,10 @@ export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByRole('listitem')).toHaveTextContent(/42,00\s€/)
+    // La vignette est chargée de façon asynchrone depuis la source des justificatifs
+    await waitFor(() =>
+      expect(canvasElement.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/^blob:/)),
+    )
     await userEvent.click(canvas.getByRole('button', { name: 'Voir le justificatif billet.svg' }))
     await expect(args.onOpenReceipt).toHaveBeenCalledOnce()
   },

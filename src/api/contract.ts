@@ -32,6 +32,8 @@ export interface ExpensesApi {
   updateItem(id: string, item: ItemRequest, receipt: File | null): Promise<ClaimDto>
   /** DELETE /api/expenses/items/{id} */
   deleteItem(id: string): Promise<ClaimDto>
+  /** GET /api/expenses/items/{id}/receipt — le fichier du justificatif (auteur, manager ou ADMIN) */
+  receipt(itemId: string): Promise<Blob>
   /** GET /api/expenses/reports/me */
   myClaims(): Promise<ClaimSummaryDto[]>
   /** GET /api/expenses/reports/{id} — auteur, manager ou ADMIN */

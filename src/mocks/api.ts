@@ -274,7 +274,10 @@ function toDto(c: ClaimRecord): ClaimDto {
     userName: nameOf(c.userId),
     month: c.month,
     status: c.status,
-    items: [...c.items].sort((a, b) => a.date.localeCompare(b.date)).map((i) => ({ ...i, overCap: overCap(i) })),
+    // receiptUrl reste interne au bouchon : comme l'API réelle, le fichier se lit par receipt()
+    items: [...c.items]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(({ receiptUrl: _receiptUrl, ...i }) => ({ ...i, overCap: overCap(i) })),
     total: total(c),
     reimbursable: reimbursable(c),
     submittedAt: c.submittedAt,
@@ -352,6 +355,16 @@ function deleteItem(id: string): Promise<ClaimDto> {
     claim.items.splice(claim.items.indexOf(item), 1)
     return toDto(claim)
   })
+}
+
+/** GET /api/expenses/items/{id}/receipt — auteur, manager ou ADMIN */
+async function receipt(id: string): Promise<Blob> {
+  const url = await call(`/api/expenses/items/${id}/receipt`, () => {
+    const claim = claims.find((c) => c.items.some((i) => i.id === id))
+    if (!claim || !canRead(claim)) notFound('Dépense')
+    return (claim as ClaimRecord).items.find((i) => i.id === id)!.receiptUrl
+  })
+  return (await fetch(url)).blob()
 }
 
 /** GET /api/expenses/reports/me */
@@ -471,6 +484,7 @@ export const mockApi = {
     addItem,
     updateItem,
     deleteItem,
+    receipt,
     myClaims,
     getClaim,
     submit,

@@ -1,5 +1,7 @@
 // Données d'exemple des stories des composants métier (jamais importées par l'application).
+import type { Decorator } from '@storybook/react-vite'
 import type { ClaimSummaryDto, ItemDto } from '@/api'
+import { ReceiptLoaderContext, type ReceiptLoader } from './receipts'
 
 /** Ticket de caisse factice (SVG) en data URI : aucune requête réseau dans les stories. */
 export const sampleReceiptUrl =
@@ -17,7 +19,6 @@ export const sampleItem: ItemDto = {
   justification: null,
   receiptName: 'billet.svg',
   receiptType: 'image/svg+xml',
-  receiptUrl: sampleReceiptUrl,
   accepted: null,
   rejectReason: null,
   overCap: false,
@@ -41,7 +42,6 @@ export const samplePdfItem: ItemDto = {
   description: 'Hôtel Lyon',
   receiptName: 'facture.pdf',
   receiptType: 'application/pdf',
-  receiptUrl: 'data:application/pdf;base64,',
 }
 
 export const sampleClaim: ClaimSummaryDto = {
@@ -54,3 +54,16 @@ export const sampleClaim: ClaimSummaryDto = {
   total: 60.9,
   reimbursable: 0,
 }
+
+/** Justificatifs servis sans API : le ticket d'exemple, ou un PDF minimal pour samplePdfItem. */
+const loadSampleReceipt: ReceiptLoader = async (itemId) =>
+  itemId === samplePdfItem.id
+    ? new Blob(['%PDF-1.4'], { type: 'application/pdf' })
+    : (await fetch(sampleReceiptUrl)).blob()
+
+/** Décorateur des stories qui affichent un justificatif (vignette, fenêtre). */
+export const withSampleReceipts: Decorator = (Story) => (
+  <ReceiptLoaderContext value={loadSampleReceipt}>
+    <Story />
+  </ReceiptLoaderContext>
+)

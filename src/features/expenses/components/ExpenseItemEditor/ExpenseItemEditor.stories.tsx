@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { Stack } from '@/ui'
-import { sampleItem, sampleOverCapItem } from '../../storyData'
+import { sampleItem, sampleOverCapItem, withSampleReceipts } from '../../storyData'
 import { ExpenseItemCard } from '../ExpenseItemCard'
 import { ExpenseItemEditor } from './ExpenseItemEditor'
 
@@ -18,6 +18,7 @@ const meta = {
         </ExpenseItemCard>
       </Stack>
     ),
+    withSampleReceipts,
   ],
 } satisfies Meta<typeof ExpenseItemEditor>
 

@@ -91,8 +91,6 @@ export interface ItemDto {
   /** null tant que le manager n'a pas revu la ligne. */
   accepted: boolean | null
   rejectReason: string | null
-  /** @deprecated Absent de l'API réelle : le justificatif se télécharge par GET /api/expenses/items/{id}/receipt. */
-  receiptUrl: string
 }
 
 export interface ClaimDto {

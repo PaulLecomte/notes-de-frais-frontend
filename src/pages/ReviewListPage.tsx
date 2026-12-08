@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { mockApi, type ApiError, type ClaimStatus, type ClaimSummaryDto } from '../mocks/api'
+import { ClaimStatusFilter, TEAM_CLAIM_STATUS_LABELS, type ClaimStatusFilterValue } from '@/features/expenses'
+import { mockApi, type ApiError, type ClaimSummaryDto } from '@/mocks/api'
+import { Alert, DataTable, EmptyState, formatAmount, Loader, PageHeader, type DataTableColumn } from '@/ui'
 
-const euros = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
-const LABELS: Record<ClaimStatus, string> = {
-  DRAFT: 'Brouillon',
-  SUBMITTED: 'À valider',
-  VALIDATED: 'Validée',
-  REJECTED: 'Refusée',
-  REIMBURSED: 'Remboursée',
-}
+const COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
+  { id: 'employee', header: 'Salarié', cell: (claim) => <Link to={`/claims/${claim.id}`}>{claim.userName}</Link> },
+  { id: 'month', header: 'Mois', cell: (claim) => claim.month },
+  { id: 'items', header: 'Dépenses', numeric: true, cell: (claim) => claim.itemCount },
+  { id: 'total', header: 'Total', numeric: true, cell: (claim) => formatAmount(claim.total) },
+  { id: 'status', header: 'Statut', cell: (claim) => TEAM_CLAIM_STATUS_LABELS[claim.status] },
+]
 
 export default function ReviewListPage() {
-  const [status, setStatus] = useState<ClaimStatus | ''>('SUBMITTED')
+  const [status, setStatus] = useState<ClaimStatusFilterValue>('SUBMITTED')
   const [claims, setClaims] = useState<ClaimSummaryDto[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,51 +26,26 @@ export default function ReviewListPage() {
   }, [status])
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1>Notes de mon équipe</h1>
-          <p>Ouvrez une note soumise pour accepter ou refuser chaque dépense.</p>
-        </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as ClaimStatus | '')}>
-          <option value="SUBMITTED">À valider</option>
-          <option value="">Toutes</option>
-          <option value="VALIDATED">Validées</option>
-          <option value="REJECTED">Refusées</option>
-          <option value="REIMBURSED">Remboursées</option>
-        </select>
-      </div>
-      {error && <div className="alert alert--error">{error}</div>}
+    <>
+      <PageHeader
+        title="Notes de mon équipe"
+        description="Ouvrez une note soumise pour accepter ou refuser chaque dépense."
+        actions={<ClaimStatusFilter value={status} onChange={setStatus} />}
+      />
+      {error && <Alert tone="error">{error}</Alert>}
       {!claims ? (
-        <div className="loading">Chargement…</div>
+        <Loader />
       ) : claims.length === 0 ? (
-        <div className="empty">Aucune note dans cette catégorie.</div>
+        <EmptyState>Aucune note dans cette catégorie.</EmptyState>
       ) : (
-        <table className="table card">
-          <thead>
-            <tr>
-              <th>Salarié</th>
-              <th>Mois</th>
-              <th className="num">Dépenses</th>
-              <th className="num">Total</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            {claims.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <Link to={`/claims/${c.id}`}>{c.userName}</Link>
-                </td>
-                <td>{c.month}</td>
-                <td className="num">{c.itemCount}</td>
-                <td className="num">{euros(c.total)}</td>
-                <td>{LABELS[c.status]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable
+          caption="Notes de frais de l'équipe"
+          columns={COLUMNS}
+          rows={claims}
+          getRowKey={(claim) => claim.id}
+          framed
+        />
       )}
-    </div>
+    </>
   )
 }

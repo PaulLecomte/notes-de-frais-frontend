@@ -1,6 +1,7 @@
 // Fonctionnalité « notes de frais » : règles et libellés du domaine, composants métier.
 // Les composants métier spécialisent ceux de '@/ui' ; les pages les assemblent.
 export * from './components/ClaimStatusBadge'
+export * from './components/ClaimStatusFilter'
 export * from './components/ClaimSummaryCard'
 export * from './components/ClaimTotals'
 export * from './components/ExpenseDecisionField'

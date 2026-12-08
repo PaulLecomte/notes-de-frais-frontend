@@ -1,0 +1,31 @@
+@use '../../tokens' as *;
+
+.card {
+  @include surface;
+  padding: $space-5;
+}
+
+// Carte entièrement cliquable (lien)
+.link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition:
+    border-color $duration-fast,
+    transform $duration-fast;
+
+  &:hover {
+    border-color: $accent;
+    transform: translateY(-1px);
+  }
+}
+
+.title {
+  font-weight: $font-weight-semibold;
+  margin-bottom: $space-2;
+}
+
+.meta {
+  color: $text-muted;
+  font-size: $font-size-350;
+}

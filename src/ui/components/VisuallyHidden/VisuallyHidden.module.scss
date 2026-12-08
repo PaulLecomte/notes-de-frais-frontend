@@ -1,0 +1,5 @@
+@use '../../tokens' as *;
+
+.hidden {
+  @include visually-hidden;
+}

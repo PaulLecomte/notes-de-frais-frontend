@@ -1,0 +1,9 @@
+@use '../../tokens' as *;
+
+.amount {
+  @include numeric;
+}
+
+.strong {
+  font-weight: $font-weight-bold;
+}

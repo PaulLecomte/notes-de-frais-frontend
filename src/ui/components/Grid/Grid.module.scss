@@ -1,0 +1,16 @@
+@use '../../tokens' as *;
+
+.grid {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+// Deux colonnes égales sur grand écran, une seule sur mobile
+.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include narrow {
+    grid-template-columns: 1fr;
+  }
+}

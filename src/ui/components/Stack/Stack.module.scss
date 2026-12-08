@@ -1,0 +1,18 @@
+@use '../../tokens' as *;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.sm {
+  gap: $space-2;
+}
+
+// Une liste (ul/ol) empilée ne garde pas ses puces ni son retrait
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

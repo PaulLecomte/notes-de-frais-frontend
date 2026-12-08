@@ -1,0 +1,21 @@
+@use '../../tokens' as *;
+
+.muted {
+  color: $text-muted;
+}
+
+.danger {
+  color: $danger;
+}
+
+.success {
+  color: $success;
+}
+
+.sm {
+  font-size: $font-size-300;
+}
+
+.strong {
+  font-weight: $font-weight-semibold;
+}

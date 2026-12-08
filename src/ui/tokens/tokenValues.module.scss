@@ -1,0 +1,22 @@
+// Exporte les valeurs des tokens vers TypeScript (ICSS :export), pour la documentation Storybook.
+// Source unique : les partiels Sass. Aucune valeur n'est recopiée à la main côté TypeScript.
+@use 'sass:meta';
+@use 'colors';
+@use 'spacing';
+@use 'typography';
+@use 'shape';
+
+:export {
+  @each $name, $value in meta.module-variables('colors') {
+    color-#{$name}: #{$value};
+  }
+  @each $name, $value in meta.module-variables('spacing') {
+    #{$name}: #{$value};
+  }
+  @each $name, $value in meta.module-variables('typography') {
+    #{$name}: #{meta.inspect($value)};
+  }
+  @each $name, $value in meta.module-variables('shape') {
+    #{$name}: #{meta.inspect($value)};
+  }
+}

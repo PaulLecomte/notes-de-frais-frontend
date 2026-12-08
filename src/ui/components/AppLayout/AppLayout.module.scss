@@ -1,0 +1,68 @@
+@use '../../tokens' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-sticky;
+  display: flex;
+  align-items: center;
+  gap: $space-5;
+  padding: $space-3 $space-5;
+  background: $surface;
+  border-bottom: 1px solid $border;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: $font-weight-bold;
+  font-size: $font-size-700;
+  color: $accent;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  gap: $space-1;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  padding: $space-2 $space-3;
+  border-radius: $radius-small;
+  color: $text-muted;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+
+  &:hover {
+    background: $bg;
+    color: $text;
+  }
+}
+
+.active {
+  background: $accent-soft;
+  color: $accent-dark;
+
+  &:hover {
+    background: $accent-soft;
+    color: $accent-dark;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  font-size: $font-size-400;
+}
+
+.main {
+  max-width: $content-max-width;
+  margin: 0 auto;
+  padding: $space-6 $space-5;
+
+  @include narrow {
+    padding: $space-5 $space-4;
+  }
+}

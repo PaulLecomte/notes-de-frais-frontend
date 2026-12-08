@@ -1,0 +1,44 @@
+@use '../../tokens' as *;
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  margin-left: $space-2;
+  border-radius: $radius-pill;
+  font-size: $font-size-100;
+  font-weight: $font-weight-semibold;
+  background: $bg;
+  color: $text-muted;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  // Placé après un texte, le badge s'en écarte ; seul ou en premier, il reste aligné
+  &:first-child {
+    margin-left: 0;
+  }
+}
+
+.accent {
+  background: $accent-soft;
+  color: $accent-dark;
+}
+
+.success {
+  background: $success-soft;
+  color: $success;
+}
+
+.warning {
+  background: $warning-soft;
+  color: $warning;
+}
+
+.danger {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.info {
+  background: $info-soft;
+  color: $info;
+}

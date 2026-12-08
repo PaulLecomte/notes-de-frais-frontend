@@ -1,0 +1,59 @@
+@use '../../tokens' as *;
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: $surface;
+
+  th,
+  td {
+    text-align: left;
+    padding: $space-3;
+    border-bottom: 1px solid $border;
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: $font-size-200;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $text-muted;
+    font-weight: $font-weight-semibold;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.compact {
+  font-size: $font-size-300;
+
+  th,
+  td {
+    padding: $space-2;
+  }
+}
+
+// Tableau posé sur une surface « carte »
+.framed {
+  @include surface;
+  padding: $space-5;
+}
+
+// Chiffres à chasse fixe, sans retour à la ligne. Ils restent alignés à gauche comme dans le code
+// d'origine, où `.table td { text-align: left }` l'emportait sur `.num { text-align: right }` :
+// la consigne interdit de changer le visuel. Candidat à l'étape UX (aligner les montants à droite).
+.numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: $font-weight-semibold;
+}
+
+.caption,
+.headHidden {
+  @include visually-hidden;
+}

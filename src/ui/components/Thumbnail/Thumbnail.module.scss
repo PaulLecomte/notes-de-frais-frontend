@@ -1,0 +1,23 @@
+@use '../../tokens' as *;
+
+.thumbnail {
+  width: 72px;
+  height: 90px;
+  border: 1px solid $border;
+  border-radius: $radius-small;
+  background: $bg;
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  font-weight: $font-weight-bold;
+  color: $text-muted;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

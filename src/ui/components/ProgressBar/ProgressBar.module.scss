@@ -1,0 +1,59 @@
+@use '../../tokens' as *;
+
+// Barre de progression native : la largeur vient des attributs value / max, jamais d'un style inline
+.progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $bg;
+  color: $accent;
+  overflow: hidden;
+
+  &::-webkit-progress-bar {
+    background: $bg;
+    border-radius: $radius-pill;
+  }
+
+  &::-webkit-progress-value {
+    background: $accent;
+    border-radius: $radius-pill;
+    transition: width $duration-base;
+  }
+
+  &::-moz-progress-bar {
+    background: $accent;
+    border-radius: $radius-pill;
+  }
+}
+
+.success {
+  color: $success;
+
+  &::-webkit-progress-value {
+    background: $success;
+  }
+
+  &::-moz-progress-bar {
+    background: $success;
+  }
+}
+
+.danger {
+  color: $danger;
+
+  &::-webkit-progress-value {
+    background: $danger;
+  }
+
+  &::-moz-progress-bar {
+    background: $danger;
+  }
+}
+
+.lg {
+  height: 14px;
+}

@@ -1,0 +1,4 @@
+// Largeur stable dans une fenêtre modale (qui s'ajuste à son contenu)
+.form {
+  width: min(28rem, 80vw);
+}

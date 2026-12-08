@@ -19,11 +19,13 @@ export * from './components/Stack'
 
 // Navigation
 export * from './components/BackLink'
+export * from './components/Pagination'
 
 // Formulaires
 export * from './components/Field'
 export * from './components/FormGrid'
 export * from './components/Radio'
+export * from './components/SearchForm'
 
 // Données
 export * from './components/Amount'
@@ -36,6 +38,7 @@ export * from './components/Thumbnail'
 
 // Retours et états
 export * from './components/Alert'
+export * from './components/ConfirmDialog'
 export * from './components/EmptyState'
 export * from './components/Loader'
 export * from './components/Modal'

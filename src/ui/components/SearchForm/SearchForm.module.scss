@@ -1,0 +1,26 @@
+@use '../../tokens' as *;
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.field {
+  display: flex;
+  flex: 1 1 16rem;
+}
+
+// Même apparence que les champs de formulaire (Field)
+.input {
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-small;
+  background: $surface;
+  width: 100%;
+
+  &:focus {
+    outline: 2px solid $focus-ring;
+    border-color: $accent;
+  }
+}

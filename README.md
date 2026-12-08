@@ -65,7 +65,8 @@ Toutes les routes, sauf `/login`, exigent d'être connecté. Les routes **ADMIN*
 
 Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur que l'API Spring Boot.
 
-- `POST /api/auth/login`
+- `POST /api/auth/login` — jeton d'accès (15 min) et jeton de rafraîchissement (7 jours)
+- `POST /api/auth/refresh` — nouvelle paire de jetons (client HTTP seulement : la session du bouchon n'expire pas)
 - `GET /api/auth/me`
 - `POST /api/expenses/items` — multipart : data + receipt (JPEG, PNG, PDF, 5 Mo max)
 - `PUT /api/expenses/items/{id}` — multipart, justificatif facultatif
@@ -84,7 +85,9 @@ Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur 
 
 - Envoi de fichiers en `multipart/form-data` : partie `data` (JSON) et fichier `receipt`.
 - Le justificatif est servi par `GET /api/expenses/items/{id}/receipt`, qui exige le jeton : une balise `<img src>` ne peut pas l'afficher. Il est téléchargé (`fetch` authentifié) puis affiché par une URL locale `blob:`, libérée dès qu'elle ne sert plus (`useReceiptFile`).
-- Jetons gardés en mémoire uniquement (jamais dans `localStorage`) ; un 401 ferme la session et renvoie à la connexion.
+- Jetons gardés en mémoire uniquement (jamais dans `localStorage`, lisible par tout script injecté) : un rechargement de page déconnecte.
+- Renouvellement transparent du jeton d'accès (`src/api/http.ts`) : avant une requête s'il expire dans moins de 30 s, et après un 401, suivi d'un seul rejeu. Les requêtes simultanées partagent un même appel à `/api/auth/refresh`. Un renouvellement terminé après une déconnexion est ignoré.
+- Si le renouvellement est refusé, la session est fermée et l'utilisateur renvoyé à la connexion. Serveur injoignable : la session est conservée et l'erreur affichée.
 
 ## Organisation
 

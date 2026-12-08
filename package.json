@@ -21,8 +21,9 @@
     "test:e2e:report": "playwright show-report",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test:unit": "vitest run --project unit",
     "test:stories": "vitest run --project storybook",
-    "test": "npm run test:stories && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:stories && npm run test:e2e"
   },
   "dependencies": {
     "clsx": "^2.1.1",

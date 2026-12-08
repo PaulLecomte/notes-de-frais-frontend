@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 5115
+// Port dédié : un serveur de développement lancé à côté (npm run dev, branché sur le vrai backend)
+// n'est jamais réutilisé par erreur par les tests.
+const PORT = 5199
 const isCI = Boolean(process.env.CI)
 
 /**
@@ -29,7 +31,8 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    // Mode « mock » : API en mémoire, données de démonstration connues et réinitialisées à chaque test
+    command: `npm run dev:mock -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 60_000,

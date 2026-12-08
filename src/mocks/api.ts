@@ -159,7 +159,10 @@ function demoAccounts(): DemoAccount[] {
     .map((u) => ({ email: u.email, password: u.password, displayName: u.displayName, role: u.role, note: u.note }))
 }
 
-const authApi = { login, me, logout, demoAccounts }
+// Le bouchon n'expire jamais la session : il n'y a pas de jeton à vérifier
+const onSessionExpired = () => () => undefined
+
+const authApi = { login, me, logout, onSessionExpired, demoAccounts }
 
 // Les déclarations ci-dessous peuvent ne pas toutes servir dans chaque application.
 void notFound

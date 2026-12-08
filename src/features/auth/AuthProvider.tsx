@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, type UserDto } from '@/api'
 import { AuthContext, type AuthContextValue } from './AuthContext'
 
@@ -8,6 +8,9 @@ import { AuthContext, type AuthContextValue } from './AuthContext'
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null)
+
+  // Jeton refusé par l'API : on oublie l'utilisateur, les gardes de route renvoient à la connexion
+  useEffect(() => api.auth.onSessionExpired(() => setUser(null)), [])
 
   const value = useMemo<AuthContextValue>(
     () => ({

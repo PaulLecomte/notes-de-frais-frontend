@@ -21,6 +21,8 @@ export interface AuthApi {
   me(): Promise<UserDto>
   /** Ferme la session côté client : l'API est sans état, il n'y a rien à appeler. */
   logout(): void
+  /** Prévient quand l'API refuse le jeton (session expirée) ; renvoie la fonction de désabonnement. */
+  onSessionExpired(listener: () => void): () => void
   /** Comptes de démonstration à afficher sur la page de connexion ; absent avec le vrai backend. */
   demoAccounts?: () => DemoAccount[]
 }

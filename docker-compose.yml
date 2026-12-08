@@ -1,0 +1,5 @@
+services:
+  front-expenses:
+    build: .
+    ports:
+      - "5115:80"

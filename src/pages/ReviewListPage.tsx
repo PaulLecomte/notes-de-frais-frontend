@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { ClaimStatusFilter, TEAM_CLAIM_STATUS_LABELS, type ClaimStatusFilterValue } from '@/features/expenses'
-import { api, toApiError, type ClaimSummaryDto } from '@/api'
+import { api, useApiData, type ClaimSummaryDto } from '@/api'
 import { Alert, DataTable, EmptyState, formatAmount, Loader, PageHeader, type DataTableColumn } from '@/ui'
 
 const COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
@@ -14,16 +14,10 @@ const COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
 
 export default function ReviewListPage() {
   const [status, setStatus] = useState<ClaimStatusFilterValue>('SUBMITTED')
-  const [claims, setClaims] = useState<ClaimSummaryDto[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setClaims(null)
-    api.expenses
-      .teamClaims(status || undefined)
-      .then(setClaims)
-      .catch((e: unknown) => setError(toApiError(e).message))
-  }, [status])
+  // La clé suit le filtre : changer de statut recharge la liste (et réaffiche le chargement)
+  const { data: claims, error } = useApiData(`team-claims:${status}`, () =>
+    api.expenses.teamClaims(status || undefined),
+  )
 
   return (
     <>
@@ -32,7 +26,7 @@ export default function ReviewListPage() {
         description="Ouvrez une note soumise pour accepter ou refuser chaque dépense."
         actions={<ClaimStatusFilter value={status} onChange={setStatus} />}
       />
-      {error && <Alert tone="error">{error}</Alert>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {!claims ? (
         <Loader />
       ) : claims.length === 0 ? (

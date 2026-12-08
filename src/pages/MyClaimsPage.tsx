@@ -1,20 +1,11 @@
-import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ClaimSummaryList, ExpenseForm } from '@/features/expenses'
-import { api, toApiError, type ClaimSummaryDto } from '@/api'
+import { api, useApiData } from '@/api'
 import { Alert, Card, EmptyState, Grid, Loader, PageHeader, Section } from '@/ui'
 
 export default function MyClaimsPage() {
   const navigate = useNavigate()
-  const [claims, setClaims] = useState<ClaimSummaryDto[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    api.expenses
-      .myClaims()
-      .then(setClaims)
-      .catch((e: unknown) => setError(toApiError(e).message))
-  }, [])
+  const { data: claims, error } = useApiData('my-claims', () => api.expenses.myClaims())
 
   return (
     <>
@@ -33,7 +24,7 @@ export default function MyClaimsPage() {
 
         <Card>
           <h2>Mes notes</h2>
-          {error && <Alert tone="error">{error}</Alert>}
+          {error && <Alert tone="error">{error.message}</Alert>}
           {!claims ? (
             <Loader />
           ) : claims.length === 0 ? (

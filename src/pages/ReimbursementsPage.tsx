@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { api, toApiError, type ClaimSummaryDto } from '@/api'
+import { api, toApiError, useApiData, type ClaimSummaryDto } from '@/api'
 import {
   Alert,
   Button,
@@ -20,23 +20,16 @@ const DONE_COLUMNS: ReadonlyArray<DataTableColumn<ClaimSummaryDto>> = [
 ]
 
 export default function ReimbursementsPage() {
-  const [claims, setClaims] = useState<ClaimSummaryDto[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [reload, setReload] = useState(0)
-
-  useEffect(() => {
-    api.expenses
-      .toReimburse()
-      .then(setClaims)
-      .catch((e: unknown) => setError(toApiError(e).message))
-  }, [reload])
+  const { data: claims, error: loadError, reload } = useApiData('reimbursements', () => api.expenses.toReimburse())
+  const [actionError, setActionError] = useState<string | null>(null)
+  const error = actionError ?? loadError?.message
 
   async function reimburse(claim: ClaimSummaryDto) {
     try {
       await api.expenses.reimburse(claim.id)
-      setReload((n) => n + 1)
+      reload()
     } catch (e) {
-      setError(toApiError(e).message)
+      setActionError(toApiError(e).message)
     }
   }
 

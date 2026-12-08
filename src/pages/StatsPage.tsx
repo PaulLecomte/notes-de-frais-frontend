@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CATEGORIES, CATEGORY_LABELS, formatMonthName } from '@/features/expenses'
-import { api, toApiError, type StatsDto } from '@/api'
+import { api, useApiData } from '@/api'
 import {
   Alert,
   Button,
@@ -19,16 +19,7 @@ import {
 
 export default function StatsPage() {
   const [year, setYear] = useState(new Date().getFullYear())
-  const [stats, setStats] = useState<StatsDto | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setStats(null)
-    api.expenses
-      .stats(year)
-      .then(setStats)
-      .catch((e: unknown) => setError(toApiError(e).message))
-  }, [year])
+  const { data: stats, error } = useApiData(`stats:${year}`, () => api.expenses.stats(year))
 
   // Une seule échelle pour les deux graphiques : les barres restent comparables entre elles
   const max = stats ? Math.max(1, ...Object.values(stats.byCategory), ...Object.values(stats.byMonth)) : 1
@@ -49,7 +40,7 @@ export default function StatsPage() {
           </Inline>
         }
       />
-      {error && <Alert tone="error">{error}</Alert>}
+      {error && <Alert tone="error">{error.message}</Alert>}
       {!stats ? (
         <Loader />
       ) : stats.total === 0 ? (

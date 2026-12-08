@@ -1,12 +1,2 @@
 {
-  "src/pages/ReviewListPage.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/pages/StatsPage.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  }
 }

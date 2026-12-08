@@ -12,4 +12,5 @@ export const api: Api = import.meta.env.VITE_API_MODE === 'mock' ? mockApi : htt
 
 export type { Api, AuthApi, ExpensesApi } from './contract'
 export { isApiError, toApiError } from './errors'
+export { useApiData, type ApiData } from './useApiData'
 export * from './types'

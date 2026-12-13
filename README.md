@@ -6,6 +6,8 @@ Application React (TypeScript strict, Vite, React Router, Sass). Elle parle au *
 
 Spécification de l'API : [`project/CLAUDE.md`](../../../CLAUDE.md), §5.15.
 
+Ce dossier est le résultat d'un **refactoring** du front d'origine (tout le code dans les pages, appels bouchonnés) vers un design system, un vrai client de l'API et une gestion complète de la session : la [démarche](#démarche-de-refactoring), étape par étape, est décrite en fin de document, et se lit aussi dans l'historique git.
+
 ## Démarrer
 
 Version de Node : **26.13.1** (fichier `.nvmrc`), avec npm 11.20 ; Vite 8.3, React 19.3 et React Router 8.5.
@@ -23,6 +25,18 @@ npm run dev:mock   # ou : sans backend, avec l'API bouchonnée
 | `npm run dev:mock` | Idem avec l'API bouchonnée en mémoire (comptes de démo)       |
 | `npm run build`    | Vérification TypeScript (strict) puis build Vite dans `dist/` |
 | `npm run preview`  | Sert le build de `dist/` sur le port 5115                     |
+
+| Qualité et tests          | Effet                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run check`           | ESLint, Prettier (vérification) et build : à passer avant chaque commit              |
+| `npm run storybook`       | Storybook sur le port 6006 : composants, cas d'usage, documentation, contrôle a11y   |
+| `npm test`                | Tous les tests : unitaires, stories, E2E                                             |
+| `npm run test:unit`       | Tests unitaires (Vitest, Node) : client HTTP et session                              |
+| `npm run test:stories`    | Chaque story exécutée comme un test dans Chromium (rendu, interactions, axe)         |
+| `npm run test:e2e`        | Tests Playwright : parcours métier et captures (bouchon), session (client HTTP réel) |
+| `npm run test:e2e:update` | Régénère les captures de référence, **seulement** pour un changement visuel voulu    |
+
+`VISUAL_STRICT=1 npm run test:e2e` compare les captures au pixel près (tolérance nulle) : c'est le mode utilisé pendant tout le refactoring.
 
 Avec Docker, depuis ce dossier : `docker compose up --build -d` (même port), `docker compose down` pour arrêter.
 
@@ -92,8 +106,9 @@ Le bouchon reproduit les mêmes routes, DTO, règles métier et format d'erreur 
 - Le justificatif est servi par `GET /api/expenses/items/{id}/receipt`, qui exige le jeton : une balise `<img src>` ne peut pas l'afficher. Il est téléchargé (`fetch` authentifié) puis affiché par une URL locale `blob:`, libérée dès qu'elle ne sert plus (`useReceiptFile`).
 - Jetons gardés en mémoire uniquement (jamais dans `localStorage`, lisible par tout script injecté) : un rechargement de page déconnecte.
 - Renouvellement transparent du jeton d'accès (`src/api/http.ts`) : avant une requête s'il expire dans moins de 30 s, et après un 401, suivi d'un seul rejeu. Les requêtes simultanées partagent un même appel à `/api/auth/refresh`. Un renouvellement terminé après une déconnexion est ignoré.
-- Page Utilisateurs : l'admin ne peut ni supprimer son propre compte ni changer son rôle ou son statut (règle d'interface, plus stricte que l'API) : se retirer ses droits couperait sa session en plein travail.
 - Si le renouvellement est refusé, la session expire : retour à la connexion avec le message « Votre session a expiré », puis, une fois reconnecté, à la page quittée. Serveur injoignable : la session est conservée et l'erreur affichée.
+- Page Utilisateurs : l'admin ne peut ni supprimer son propre compte ni changer son rôle ou son statut (règle d'interface, plus stricte que l'API) : se retirer ses droits couperait sa session en plein travail.
+- Les actions irréversibles (suppression d'une dépense, d'un compte) passent par une confirmation (`ConfirmDialog`) qui en annonce les conséquences.
 
 ## Organisation
 
@@ -110,3 +125,52 @@ src/
 ├── mocks/api.ts        # API bouchonnée (même contrat)
 └── mocks/data.ts       # données de démonstration
 ```
+
+## Démarche de refactoring
+
+### Point de départ
+
+Le front d'origine fonctionnait, mais tout vivait dans les pages : styles globaux dans un seul fichier, composants recopiés d'une page à l'autre, appels bouchonnés directement dans les pages, aucune authentification réelle, aucun test. Contraintes : **ne pas toucher au backend**, garder la stack (React, React Router, Vite, Sass), **ne pas changer le visuel** existant.
+
+### Principe : un filet de sécurité d'abord, puis de petits pas vérifiés
+
+L'ordre a été choisi pour qu'à chaque instant l'application reste fonctionnelle et vérifiable. Aucun comportement n'est modifié avant qu'un test ne le décrive ; aucun écran n'est réécrit avant qu'une capture ne le fige. Chaque commit est vérifié **seul** (le reste mis de côté) : lint, format, build, tests unitaires et de stories, E2E avec comparaison visuelle au pixel près.
+
+| Étape | Ce qui a été fait                                                                                                                          | Pourquoi à ce moment                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| 0     | État d'origine importé tel quel ; ESLint, Prettier, `.editorconfig` ; le commit de formatage est ignoré par `git blame`                    | Un outillage commun avant de toucher au code ; le formatage isolé ne pollue pas l'historique     |
+| 1     | Tests E2E Playwright des parcours métier (rôles, règles de plafond, revue, remboursement) et 14 captures de référence de tous les écrans   | Le filet de sécurité : tout le reste du refactoring doit les laisser verts et identiques         |
+| 2     | Tokens de design extraits des styles d'origine ; bibliothèque `src/ui` (composants autoporteurs) ; Storybook dont chaque story est un test | Les briques existent et sont testées avant d'être utilisées                                      |
+| 3     | Pages réécrites une par une avec ces composants ; composants métier dans `src/features` ; suppression de la feuille de style globale       | Une page par commit : une régression se localise immédiatement ; pages sans CSS                  |
+| 4     | Contrat de l'API (`src/api/contract.ts`) respecté par le bouchon et par le client HTTP ; proxy `/api` ; justificatifs téléchargés en blob  | Brancher le vrai backend sans changer les pages ; les E2E restent sur le bouchon, déterministe   |
+| 5     | Renouvellement du jeton (anticipé et sur 401), expiration de session, tests unitaires et E2E du client HTTP réel                           | La sécurité de la session repose sur le client HTTP, désormais isolé et testable                 |
+| 6     | Page Utilisateurs (CRUD admin) : contrat, bouchon, composants génériques puis métier, page, E2E                                            | Une fonctionnalité neuve construite dans l'ordre établi : API → `ui` → `features` → page → tests |
+| 7     | Bonnes pratiques UX sans impact visuel : confirmation des suppressions, fin du « Chargement… » après une erreur ; ce document              | Les dettes restantes sont des choix visuels, tranchés explicitement (voir plus bas)              |
+
+### Architecture et contrats
+
+- **`src/ui`** ne connaît pas le métier : un composant reçoit des données prêtes à afficher. Contrats explicites : variantes fermées (`variant`, `tone`, `size`) plutôt qu'un `className` libre, valeurs typées (`SelectField<Category>`), composants contrôlés. Chaque composant est un dossier autoporteur : `.tsx`, `.module.scss`, `.stories.tsx`, `index.ts`.
+- **`src/features`** **spécialise** ces composants pour le métier : `ClaimStatusBadge` et `UserRoleBadge` sont des `Badge` dont le libellé et la couleur découlent d'un statut ; `UsersTable` est un `DataTable` ; `UserForm` traduit les erreurs de l'API en erreurs de champ.
+- **`src/pages`** ne fait qu'assembler : aucune classe CSS, aucun style. La mise en page passe par `Stack`, `Inline`, `Grid`, `Section`, `PageHeader`.
+- **`src/api`** est le seul point d'accès aux données : un contrat, deux implémentations (`httpApi`, `mockApi`) choisies au build. Toutes les erreurs ont une forme unique (`ApiError`).
+
+### Sécurité
+
+- Jetons en mémoire uniquement (pas de `localStorage`) ; renouvellement à usage unique partagé entre requêtes simultanées ; un renouvellement tardif ne peut pas rouvrir une session fermée (compteur de génération, testé).
+- Les justificatifs passent par l'endpoint authentifié, jamais par une URL publique.
+- Le bouchon est retiré du bundle de production (`VITE_API_MODE` remplacé par une constante au build).
+- Les tests du client HTTP réel tournent sur le build de production, face à un faux backend dont le proxy pointe vers un port fermé : aucune requête ne peut atteindre un vrai serveur par erreur.
+
+### Choix et dettes assumées
+
+La consigne impose de ne pas changer le visuel ; les écarts d'accessibilité ci-dessous, hérités du code d'origine, ont donc été **mesurés et conservés** volontairement. Les stories concernées sont marquées `a11y: { test: 'todo' }` : axe les signale dans Storybook sans faire échouer les tests, ce qui les garde visibles.
+
+| Dette                                             | Mesure                                           | Correction possible                          |
+| ------------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
+| Vert « succès » (badges, alertes, ligne acceptée) | 4,48:1 (seuil WCAG AA : 4,5:1)                   | Assombrir le vert d'une nuance               |
+| Carte d'une dépense refusée (opacité 0,75)        | Texte secondaire 3,4:1, motif 4,28:1             | Atténuer le fond plutôt que le texte         |
+| Montants des tableaux alignés à gauche            | Comparaison des chiffres moins lisible           | `text-align: end` sur les colonnes `numeric` |
+| En-tête sur mobile                                | Menu empilé en colonne, haut de page encombré    | Menu sur une ligne défilante                 |
+| Filtre de statut de la page Validation            | Liste native sans libellé visible (`aria-label`) | Libellé visible                              |
+
+Limite de l'API, non contournée : rien n'indique si l'utilisateur connecté est manager, donc l'entrée « Validation » est montrée à tous (la page affiche alors une liste vide). La deviner à partir d'une liste vide serait faux pour un manager dont l'équipe n'a que des brouillons.

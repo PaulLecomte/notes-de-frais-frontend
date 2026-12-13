@@ -87,6 +87,7 @@ test.describe('Note en brouillon', () => {
 
   test('supprimer une dépense la retire de la note', async ({ page }) => {
     await expenseCard(page, 'Train Paris – Lille').getByRole('button', { name: 'Supprimer' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click()
 
     await expect(expenseCard(page, 'Train Paris – Lille')).toHaveCount(0)
     await expect(page.getByText('Total déclaré')).toContainText(euros('18,90'))
@@ -111,11 +112,22 @@ test.describe('Note en brouillon', () => {
     await expect(thumbnail).toBeFocused()
   })
 
-  // Défaut UX connu du code d'origine, corrigé à l'étape « UX / accessibilité » du refactoring.
+  // Défaut UX du code d'origine (suppression immédiate), corrigé à l'étape « UX » du refactoring.
+  test('la suppression d’une dépense demande une confirmation', async ({ page }) => {
+    const card = expenseCard(page, 'Train Paris – Lille')
+    const deleteButton = card.getByRole('button', { name: 'Supprimer' })
+    const dialog = page.getByRole('dialog', { name: 'Supprimer « Train Paris – Lille » ?' })
 
-  test.fixme('la suppression d’une dépense demande une confirmation', async ({ page }) => {
-    await expenseCard(page, 'Train Paris – Lille').getByRole('button', { name: 'Supprimer' }).click()
-    await expect(page.getByRole('alertdialog')).toBeVisible()
+    await deleteButton.click()
+    await expect(dialog).toContainText('irréversible')
+    await dialog.getByRole('button', { name: 'Annuler' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(card).toBeVisible()
+
+    await deleteButton.click()
+    await dialog.getByRole('button', { name: 'Supprimer' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(card).toHaveCount(0)
   })
 })
 

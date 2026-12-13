@@ -14,7 +14,7 @@ import {
   type ExpenseDecision,
 } from '@/features/expenses'
 import { api, toApiError, type ClaimDto, type ItemDto } from '@/api'
-import { Alert, BackLink, Button, EmptyState, Loader, PageHeader, Stack } from '@/ui'
+import { Alert, BackLink, Button, ConfirmDialog, EmptyState, Loader, PageHeader, Stack } from '@/ui'
 
 export default function ClaimDetailPage() {
   const { id = '' } = useParams()
@@ -24,6 +24,10 @@ export default function ClaimDetailPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [decisions, setDecisions] = useState<Record<string, ExpenseDecision>>({})
   const [zoom, setZoom] = useState<ItemDto | null>(null)
+  // Dépense dont la suppression attend confirmation (action irréversible)
+  const [deleting, setDeleting] = useState<ItemDto | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     api.expenses
@@ -39,6 +43,20 @@ export default function ClaimDetailPage() {
       setEditing(null)
     } catch (e) {
       setError(describeApiError(toApiError(e)))
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    setDeleteError(null)
+    try {
+      setClaim(await api.expenses.deleteItem(deleting.id))
+      setDeleting(null)
+    } catch (e) {
+      setDeleteError(describeApiError(toApiError(e)))
+    } finally {
+      setDeleteBusy(false)
     }
   }
 
@@ -101,7 +119,14 @@ export default function ClaimDetailPage() {
                     <Button size="sm" onClick={() => setEditing(item.id)}>
                       Modifier
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => run(() => api.expenses.deleteItem(item.id))}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setDeleteError(null)
+                        setDeleting(item)
+                      }}
+                    >
                       Supprimer
                     </Button>
                   </>
@@ -141,6 +166,18 @@ export default function ClaimDetailPage() {
       />
 
       <ReceiptViewer item={zoom} onClose={() => setZoom(null)} />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Supprimer « ${deleting?.description ?? ''} » ?`}
+        confirmLabel="Supprimer"
+        busy={deleteBusy}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onClose={() => setDeleting(null)}
+      >
+        <p>La dépense et son justificatif seront retirés de la note. Cette action est irréversible.</p>
+      </ConfirmDialog>
     </>
   )
 }

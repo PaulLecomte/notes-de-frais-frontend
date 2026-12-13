@@ -65,7 +65,7 @@ export default function ReimbursementsPage() {
       />
       {error && <Alert tone="error">{error}</Alert>}
       {!claims ? (
-        <Loader />
+        !loadError && <Loader />
       ) : (
         <>
           <h2>À rembourser ({due.length})</h2>

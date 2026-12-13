@@ -28,7 +28,7 @@ export default function ReviewListPage() {
       />
       {error && <Alert tone="error">{error.message}</Alert>}
       {!claims ? (
-        <Loader />
+        !error && <Loader />
       ) : claims.length === 0 ? (
         <EmptyState>Aucune note dans cette catégorie.</EmptyState>
       ) : (

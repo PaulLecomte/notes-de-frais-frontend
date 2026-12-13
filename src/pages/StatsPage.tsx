@@ -42,7 +42,7 @@ export default function StatsPage() {
       />
       {error && <Alert tone="error">{error.message}</Alert>}
       {!stats ? (
-        <Loader />
+        !error && <Loader />
       ) : stats.total === 0 ? (
         <EmptyState>Aucune dépense en {year}.</EmptyState>
       ) : (

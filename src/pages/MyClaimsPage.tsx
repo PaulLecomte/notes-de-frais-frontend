@@ -26,7 +26,7 @@ export default function MyClaimsPage() {
           <h2>Mes notes</h2>
           {error && <Alert tone="error">{error.message}</Alert>}
           {!claims ? (
-            <Loader />
+            !error && <Loader />
           ) : claims.length === 0 ? (
             <EmptyState>Aucune note pour l'instant.</EmptyState>
           ) : (

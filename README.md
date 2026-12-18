@@ -4,8 +4,6 @@ Les salariés déclarent leurs dépenses avec un justificatif (image ou PDF). Le
 
 Application React (TypeScript strict, Vite, React Router, Sass). Elle parle au **backend Spring Boot** (`backend/`) à travers un proxy `/api`. Une **API bouchonnée** (`src/mocks/`), qui respecte le même contrat, permet de la faire tourner sans backend : c'est elle qu'utilisent les tests E2E. Ses données de démonstration sont en mémoire et réinitialisées à chaque rechargement.
 
-Spécification de l'API : [`project/CLAUDE.md`](../../../CLAUDE.md), §5.15.
-
 Ce dossier est le résultat d'un **refactoring** du front d'origine (tout le code dans les pages, appels bouchonnés) vers un design system, un vrai client de l'API et une gestion complète de la session : la [démarche](#démarche-de-refactoring), étape par étape, est décrite en fin de document, et se lit aussi dans l'historique git.
 
 ## Démarrer
